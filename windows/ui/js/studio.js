@@ -413,9 +413,11 @@ function renderLabel(monitor, a, staged, selected = false) {
   if (staged) state = h('div.label-state.staged', 'Staged', h('span.detail', ' · not on the desktop yet'));
   else if (live) {
     const playback = app.snapshot.status.playback[monitor.id];
-    state = playback?.paused
-      ? h('div.label-state.paused', playbackText(playback))
-      : h('div.label-state.on', 'On view');
+    // A surface that reported a problem is not "on view", whatever the policy says.
+    const problem = app.snapshot.status.health?.[monitor.id];
+    if (problem) state = h('div.label-state.paused', 'Not playing', h('span.detail', ` · ${problem}`));
+    else if (playback?.paused) state = h('div.label-state.paused', playbackText(playback));
+    else state = h('div.label-state.on', 'On view');
   }
   return h(
     'div.label',
