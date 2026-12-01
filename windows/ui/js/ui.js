@@ -314,7 +314,8 @@ export function applyAppearance(ui = {}) {
   root.style.setProperty('--accent', accent[2]);
   root.style.setProperty('--accent-fill', fill);
   root.style.setProperty('--accent-ink', ink);
-  root.style.setProperty('--accent-on-label', accentOnLabel(accent[2]));
+  root.style.setProperty('--accent-daylight', accentOnLight(accent[2]));
+  root.style.setProperty('--accent-night', accentOnDark(accent[2]));
   const scale = UI_SCALES.find(([key]) => key === ui.scale) || UI_SCALES[1];
   root.style.setProperty('--scale', String(scale[2]));
 }
@@ -351,12 +352,31 @@ export function accentPair(hex) {
   return { fill: hex, ink: dark };
 }
 
-/// The accent as text on a bone wall label (or as a ring on the daylight wall):
-/// darkened until it reaches 4.5:1 against the darkest light surface it sits on.
-export function accentOnLabel(hex, label = '#dde4de') {
+function lighten(hex, amount) {
+  const n = parseInt(hex.slice(1), 16);
+  const part = (shift) => {
+    const v = (n >> shift) & 255;
+    return Math.round(v + (255 - v) * amount).toString(16).padStart(2, '0');
+  };
+  return `#${part(16)}${part(8)}${part(0)}`;
+}
+
+/// The accent as text or as a line on the daylight theme: darkened until it reaches
+/// 4.5:1 against the darkest light surface it sits on (the Library tray).
+export function accentOnLight(hex, surface = '#c5cfc8') {
   let colour = hex;
-  for (let factor = 0.95; contrast(colour, label) < 4.5 && factor > 0.2; factor -= 0.05) {
+  for (let factor = 0.95; contrast(colour, surface) < 4.5 && factor > 0.1; factor -= 0.05) {
     colour = darken(hex, factor);
+  }
+  return colour;
+}
+
+/// The accent as text on the night theme: lightened until it reaches 4.5:1 against
+/// the lightest dark surface it sits on (the lit band of the wall).
+export function accentOnDark(hex, surface = '#1e423c') {
+  let colour = hex;
+  for (let amount = 0.05; contrast(colour, surface) < 4.5 && amount < 0.95; amount += 0.05) {
+    colour = lighten(hex, amount);
   }
   return colour;
 }

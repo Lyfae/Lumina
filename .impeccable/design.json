@@ -1,0 +1,923 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T05:18:03.971Z",
+  "title": "Design System: Lumina Studio",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Picture Light (Gold)",
+        "canonical": "#f2cc2e",
+        "tonalRamp": [
+          "#150800",
+          "#3a2100",
+          "#623e00",
+          "#825e00",
+          "#a78200",
+          "#cda700",
+          "#efcb3d",
+          "#feefb6"
+        ]
+      },
+      "primary-ink": {
+        "role": "primary",
+        "displayName": "Picture Light Ink",
+        "canonical": "#0b0b0f",
+        "tonalRamp": [
+          "#0b0b0d",
+          "#262629",
+          "#44444a",
+          "#626368",
+          "#85858b",
+          "#aaaab0",
+          "#cdcdd3",
+          "#eeeef1"
+        ]
+      },
+      "primary-daylight": {
+        "role": "primary",
+        "displayName": "Picture Light by Daylight",
+        "canonical": "#615212",
+        "tonalRamp": [
+          "#100b00",
+          "#312500",
+          "#544300",
+          "#73621d",
+          "#978643",
+          "#bcab68",
+          "#dfce8e",
+          "#f7efd1"
+        ]
+      },
+      "accent-gray": {
+        "role": "primary",
+        "displayName": "Gray",
+        "canonical": "#8c8c8c",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#cecece",
+          "#eeeeee"
+        ]
+      },
+      "accent-ocean": {
+        "role": "primary",
+        "displayName": "Ocean",
+        "canonical": "#2e87f2",
+        "tonalRamp": [
+          "#00072a",
+          "#001f65",
+          "#003ca2",
+          "#005fc6",
+          "#2b85ef",
+          "#54abff",
+          "#7dd0ff",
+          "#cbf2ff"
+        ]
+      },
+      "accent-aurora": {
+        "role": "primary",
+        "displayName": "Aurora",
+        "canonical": "#9959f2",
+        "tonalRamp": [
+          "#13002c",
+          "#350068",
+          "#5a00a6",
+          "#7832cb",
+          "#9b5cf5",
+          "#c083ff",
+          "#e2aaff",
+          "#f7e0ff"
+        ]
+      },
+      "accent-blossom": {
+        "role": "primary",
+        "displayName": "Blossom",
+        "canonical": "#f24d99",
+        "tonalRamp": [
+          "#23000c",
+          "#570029",
+          "#8e0048",
+          "#b50067",
+          "#e03b8a",
+          "#ff65af",
+          "#ff8fd2",
+          "#ffd4f0"
+        ]
+      },
+      "accent-ember": {
+        "role": "primary",
+        "displayName": "Ember",
+        "canonical": "#e63838",
+        "tonalRamp": [
+          "#260000",
+          "#5d0000",
+          "#970000",
+          "#be0012",
+          "#ea3c3b",
+          "#ff6860",
+          "#ff9286",
+          "#ffd7cd"
+        ]
+      },
+      "accent-sunset": {
+        "role": "primary",
+        "displayName": "Sunset",
+        "canonical": "#f28c2e",
+        "tonalRamp": [
+          "#1e0100",
+          "#4d0b00",
+          "#7e1f00",
+          "#a24300",
+          "#ca6800",
+          "#f48e30",
+          "#ffb361",
+          "#ffe3c0"
+        ]
+      },
+      "accent-gold": {
+        "role": "primary",
+        "displayName": "Gold",
+        "canonical": "#f2cc2e",
+        "tonalRamp": [
+          "#150800",
+          "#3a2100",
+          "#623e00",
+          "#825e00",
+          "#a78200",
+          "#cda700",
+          "#efcb3d",
+          "#feefb6"
+        ]
+      },
+      "accent-forest": {
+        "role": "primary",
+        "displayName": "Forest",
+        "canonical": "#38c761",
+        "tonalRamp": [
+          "#001300",
+          "#003600",
+          "#005c00",
+          "#007d13",
+          "#00a33e",
+          "#3bca63",
+          "#6eed8a",
+          "#c8ffd0"
+        ]
+      },
+      "accent-teal": {
+        "role": "primary",
+        "displayName": "Teal",
+        "canonical": "#33b3b8",
+        "tonalRamp": [
+          "#001012",
+          "#003135",
+          "#00555a",
+          "#00757a",
+          "#00999e",
+          "#43bfc4",
+          "#73e2e7",
+          "#caf9fb"
+        ]
+      },
+      "wall": {
+        "role": "neutral",
+        "displayName": "Gallery Green",
+        "canonical": "#16302c",
+        "tonalRamp": [
+          "#050d0c",
+          "#182a27",
+          "#314b47",
+          "#4e6a65",
+          "#718d88",
+          "#95b2ad",
+          "#b8d5cf",
+          "#e4f2ef"
+        ]
+      },
+      "wall-lit": {
+        "role": "neutral",
+        "displayName": "Gallery Green, Lit",
+        "canonical": "#1e423c",
+        "tonalRamp": [
+          "#030e0c",
+          "#132c27",
+          "#294d46",
+          "#476c65",
+          "#6a8f88",
+          "#8eb4ac",
+          "#b1d7cf",
+          "#e1f3ef"
+        ]
+      },
+      "tray": {
+        "role": "neutral",
+        "displayName": "Tray Black-Green",
+        "canonical": "#0c1b19",
+        "tonalRamp": [
+          "#070c0c",
+          "#1e2927",
+          "#394946",
+          "#566765",
+          "#798b88",
+          "#9dafac",
+          "#c0d2cf",
+          "#e8f1ef"
+        ]
+      },
+      "chrome": {
+        "role": "neutral",
+        "displayName": "Chrome Green",
+        "canonical": "#10241f",
+        "tonalRamp": [
+          "#060d0b",
+          "#1c2a26",
+          "#354a44",
+          "#536962",
+          "#758c85",
+          "#99b1aa",
+          "#bdd4cd",
+          "#e6f1ee"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Green",
+        "canonical": "#22463f",
+        "tonalRamp": [
+          "#030e0b",
+          "#132c27",
+          "#294d46",
+          "#476c64",
+          "#6a8f87",
+          "#8eb4ac",
+          "#b2d7ce",
+          "#e1f3ef"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Wall Text",
+        "canonical": "#f2eee6",
+        "tonalRamp": [
+          "#0c0b09",
+          "#282622",
+          "#48453e",
+          "#66635c",
+          "#89867e",
+          "#aeaaa3",
+          "#d1cdc6",
+          "#f0eeeb"
+        ]
+      },
+      "text-2": {
+        "role": "neutral",
+        "displayName": "Wall Text, Secondary",
+        "canonical": "#b9c7c2",
+        "tonalRamp": [
+          "#080c0b",
+          "#202826",
+          "#3c4844",
+          "#5a6762",
+          "#7c8a85",
+          "#a1aeaa",
+          "#c4d1cd",
+          "#eaf0ee"
+        ]
+      },
+      "text-3": {
+        "role": "neutral",
+        "displayName": "Wall Text, Faint",
+        "canonical": "#9fb1ab",
+        "tonalRamp": [
+          "#070c0b",
+          "#1e2926",
+          "#394944",
+          "#576762",
+          "#798b85",
+          "#9eb0aa",
+          "#c1d2cc",
+          "#e8f1ee"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(242, 238, 230, 0.16)"
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "rgba(242, 238, 230, 0.3)"
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Control Fill",
+        "canonical": "rgba(242, 238, 230, 0.08)"
+      },
+      "fill-hover": {
+        "role": "neutral",
+        "displayName": "Control Fill, Hover",
+        "canonical": "rgba(242, 238, 230, 0.15)"
+      },
+      "ok": {
+        "role": "neutral",
+        "displayName": "On View",
+        "canonical": "#7bd3a8",
+        "tonalRamp": [
+          "#001105",
+          "#00311a",
+          "#005532",
+          "#0f7550",
+          "#409a72",
+          "#68c096",
+          "#90e3b9",
+          "#d3f9e4"
+        ]
+      },
+      "warn": {
+        "role": "neutral",
+        "displayName": "Paused",
+        "canonical": "#f0b45a",
+        "tonalRamp": [
+          "#180600",
+          "#401c00",
+          "#6b3600",
+          "#8c5600",
+          "#b2790d",
+          "#d99e43",
+          "#fcc26e",
+          "#ffeac4"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger",
+        "canonical": "#ff8f85",
+        "tonalRamp": [
+          "#1e0001",
+          "#4d0608",
+          "#7e1819",
+          "#a33c37",
+          "#cc6159",
+          "#f5867c",
+          "#ffaba1",
+          "#ffdfd9"
+        ]
+      },
+      "pin": {
+        "role": "neutral",
+        "displayName": "Pin Gold",
+        "canonical": "#f2cc2e",
+        "tonalRamp": [
+          "#150800",
+          "#3a2100",
+          "#623e00",
+          "#825e00",
+          "#a78200",
+          "#cda700",
+          "#efcb3d",
+          "#feefb6"
+        ]
+      },
+      "wall-light": {
+        "role": "neutral",
+        "displayName": "Daylight Wall",
+        "canonical": "#dde4de",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#242824",
+          "#414742",
+          "#5f6560",
+          "#828883",
+          "#a6ada7",
+          "#c9d0ca",
+          "#ecefed"
+        ]
+      },
+      "wall-lit-light": {
+        "role": "neutral",
+        "displayName": "Daylight Wall, Lit",
+        "canonical": "#ebefea",
+        "tonalRamp": [
+          "#0a0b0a",
+          "#252724",
+          "#434642",
+          "#616460",
+          "#848783",
+          "#a8aca7",
+          "#cbcfca",
+          "#edefed"
+        ]
+      },
+      "tray-light": {
+        "role": "neutral",
+        "displayName": "Daylight Tray",
+        "canonical": "#c5cfc8",
+        "tonalRamp": [
+          "#090c0a",
+          "#222824",
+          "#3f4742",
+          "#5d6660",
+          "#808982",
+          "#a4aea7",
+          "#c7d1ca",
+          "#ebf0ed"
+        ]
+      },
+      "chrome-light": {
+        "role": "neutral",
+        "displayName": "Daylight Chrome",
+        "canonical": "#f3f5f1",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262725",
+          "#444642",
+          "#626460",
+          "#858783",
+          "#aaaba8",
+          "#cdcecb",
+          "#eeefed"
+        ]
+      },
+      "raised-light": {
+        "role": "neutral",
+        "displayName": "Daylight Raised",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262626",
+          "#454545",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#cecece",
+          "#eeeeee"
+        ]
+      },
+      "text-light": {
+        "role": "neutral",
+        "displayName": "Daylight Text",
+        "canonical": "#16211f",
+        "tonalRamp": [
+          "#080c0b",
+          "#202827",
+          "#3c4846",
+          "#5a6664",
+          "#7c8987",
+          "#a0aeab",
+          "#c4d1ce",
+          "#eaf0ef"
+        ]
+      },
+      "text-2-light": {
+        "role": "neutral",
+        "displayName": "Daylight Text, Secondary",
+        "canonical": "#46544f",
+        "tonalRamp": [
+          "#080c0b",
+          "#1f2926",
+          "#3b4944",
+          "#596762",
+          "#7b8a85",
+          "#9fafa9",
+          "#c2d2cc",
+          "#e9f0ee"
+        ]
+      },
+      "text-3-light": {
+        "role": "neutral",
+        "displayName": "Daylight Text, Faint",
+        "canonical": "#465350",
+        "tonalRamp": [
+          "#080c0b",
+          "#202926",
+          "#3b4845",
+          "#596763",
+          "#7b8a86",
+          "#9fafaa",
+          "#c2d2cd",
+          "#e9f0ee"
+        ]
+      },
+      "border-light": {
+        "role": "neutral",
+        "displayName": "Daylight Hairline",
+        "canonical": "rgba(22, 33, 31, 0.16)"
+      },
+      "border-strong-light": {
+        "role": "neutral",
+        "displayName": "Daylight Strong Hairline",
+        "canonical": "rgba(22, 33, 31, 0.32)"
+      },
+      "fill-light": {
+        "role": "neutral",
+        "displayName": "Daylight Control Fill",
+        "canonical": "rgba(22, 33, 31, 0.06)"
+      },
+      "fill-hover-light": {
+        "role": "neutral",
+        "displayName": "Daylight Control Fill, Hover",
+        "canonical": "rgba(22, 33, 31, 0.11)"
+      },
+      "ok-light": {
+        "role": "neutral",
+        "displayName": "Daylight On View",
+        "canonical": "#17694f",
+        "tonalRamp": [
+          "#001008",
+          "#00301f",
+          "#00533b",
+          "#247358",
+          "#4c977b",
+          "#72bd9f",
+          "#98e0c2",
+          "#d7f7e9"
+        ]
+      },
+      "warn-light": {
+        "role": "neutral",
+        "displayName": "Daylight Paused",
+        "canonical": "#8f4310",
+        "tonalRamp": [
+          "#1b0400",
+          "#461400",
+          "#752b00",
+          "#984b1b",
+          "#bf6e41",
+          "#e79365",
+          "#ffb78b",
+          "#ffe5d0"
+        ]
+      },
+      "danger-light": {
+        "role": "neutral",
+        "displayName": "Daylight Danger",
+        "canonical": "#b3261e",
+        "tonalRamp": [
+          "#230000",
+          "#560000",
+          "#8c0000",
+          "#b3251e",
+          "#dd5043",
+          "#ff7767",
+          "#ff9f8d",
+          "#ffdbd0"
+        ]
+      },
+      "pin-light": {
+        "role": "neutral",
+        "displayName": "Daylight Pin Gold",
+        "canonical": "#7a5b00",
+        "tonalRamp": [
+          "#130900",
+          "#372200",
+          "#5d3f00",
+          "#7d5e06",
+          "#a28137",
+          "#c8a65d",
+          "#eaca84",
+          "#fcedcd"
+        ]
+      },
+      "frame": {
+        "role": "neutral",
+        "displayName": "Frame Black",
+        "canonical": "#0a1513",
+        "tonalRamp": [
+          "#080c0b",
+          "#202827",
+          "#3c4846",
+          "#596664",
+          "#7c8a87",
+          "#a0aeab",
+          "#c3d1ce",
+          "#e9f0ef"
+        ]
+      },
+      "frame-fill": {
+        "role": "neutral",
+        "displayName": "Frame Opening",
+        "canonical": "#0f211e",
+        "tonalRamp": [
+          "#070d0b",
+          "#1c2927",
+          "#364a46",
+          "#546864",
+          "#768b87",
+          "#9bb0ac",
+          "#bed3cf",
+          "#e7f1ef"
+        ]
+      },
+      "frame-ink": {
+        "role": "neutral",
+        "displayName": "Frame Ink",
+        "canonical": "#9fb1ab",
+        "tonalRamp": [
+          "#070c0b",
+          "#1e2926",
+          "#394944",
+          "#576762",
+          "#798b85",
+          "#9eb0aa",
+          "#c1d2cc",
+          "#e8f1ee"
+        ]
+      },
+      "frame-light": {
+        "role": "neutral",
+        "displayName": "Daylight Frame",
+        "canonical": "#17211f",
+        "tonalRamp": [
+          "#080c0b",
+          "#212827",
+          "#3d4845",
+          "#5b6664",
+          "#7d8987",
+          "#a1aeab",
+          "#c4d1ce",
+          "#eaf0ef"
+        ]
+      },
+      "frame-fill-light": {
+        "role": "neutral",
+        "displayName": "Daylight Frame Opening",
+        "canonical": "#26332f",
+        "tonalRamp": [
+          "#080c0b",
+          "#202926",
+          "#3b4844",
+          "#596762",
+          "#7b8a85",
+          "#9fafaa",
+          "#c2d2cd",
+          "#e9f0ee"
+        ]
+      },
+      "frame-ink-light": {
+        "role": "neutral",
+        "displayName": "Daylight Frame Ink",
+        "canonical": "#b9c7c2",
+        "tonalRamp": [
+          "#080c0b",
+          "#202826",
+          "#3c4844",
+          "#5a6762",
+          "#7c8a85",
+          "#a1aeaa",
+          "#c4d1cd",
+          "#eaf0ee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The window name in the header. Once per window."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Wall label title, Library and Adjust headings, modal headings."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Group headings in the Adjust sheet and Settings; empty-state titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "The page default."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Button text, field labels, toasts."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, segmented options, state lines, thumbnail names."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Display and media lines on a wall label, counts, helper text. Tabular figures."
+      },
+      "badge": {
+        "displayName": "Badge",
+        "purpose": "Media-type and On N badges on thumbnails. The floor size."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "The diagnostics status card only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hung-frame",
+        "value": "0 1.4rem 2.2rem -1.1rem rgba(0, 0, 0, 0.75)",
+        "purpose": "Soft drop under each frame. rgba(22, 33, 31, 0.45) in the light theme."
+      },
+      {
+        "name": "overlay",
+        "value": "0 16px 44px rgba(0, 0, 0, 0.6)",
+        "purpose": "Modal, menu, toast, music popover. rgba(22, 33, 31, 0.22) in the light theme."
+      },
+      {
+        "name": "knob",
+        "value": "0 1px 3px rgba(0, 0, 0, 0.4)",
+        "purpose": "Slider thumb and switch knob."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state",
+        "value": "0.12s to 0.15s",
+        "purpose": "Hover, pressed, selected and switch changes."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(0.96) over 0.1s ease-out",
+        "purpose": "Button press; 0.92 for icon buttons."
+      },
+      {
+        "name": "pop-in",
+        "value": "0.18s ease-out, from translateY(6px) scale(0.98)",
+        "purpose": "Modal and toast entrance."
+      },
+      {
+        "name": "ease-settle",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Adjust sheet entrance (0.24s) and tray height (0.28s)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "no slides, scales or sheet entrance; fades at 0.12s linear; spinner at 2.4s",
+        "purpose": "Colour and opacity feedback stay."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "1100px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Frame with picture light",
+      "kind": "custom",
+      "refersTo": "frame",
+      "description": "A display hung on the wall. The selected frame is ringed in the accent; the ring is dashed while what it shows is staged and not on the desktop yet.",
+      "html": "<div class=\"ds-wall\"><button class=\"ds-hang ds-selected ds-staged\" aria-pressed=\"true\" aria-label=\"Display 2, staged\"><span class=\"ds-frame\"></span></button><button class=\"ds-hang\" aria-pressed=\"false\" aria-label=\"Display 1, nothing on view\"><span class=\"ds-frame\"></span></button></div>",
+      "css": ".ds-wall { display: flex; align-items: flex-end; gap: 32px; padding: 28px; background: linear-gradient(180deg, var(--bg, #16302c) 0%, var(--wall-lit, #1e423c) 30%, var(--bg, #16302c) 82%); } .ds-hang { padding: 0; border: none; background: none; cursor: pointer; } .ds-frame { display: block; width: 192px; height: 108px; background: var(--frame-fill, #0f211e); border: 8px solid var(--frame, #0a1513); border-radius: 2px; box-shadow: 0 22px 35px -18px var(--frame-shadow, rgba(0,0,0,0.75)); } .ds-hang:nth-child(2) .ds-frame { width: 128px; height: 72px; } .ds-selected .ds-frame { outline: 2px solid var(--ring, #f2cc2e); outline-offset: 6px; box-shadow: 0 0 0 6px var(--ring-gap, transparent), 0 0 0 9px var(--ring-key, transparent), 0 22px 35px -18px var(--frame-shadow, rgba(0,0,0,0.75)); } .ds-selected.ds-staged .ds-frame { outline-style: dashed; } .ds-hang:focus-visible { outline: none; } .ds-hang:focus-visible .ds-frame { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 12px; }"
+    },
+    {
+      "name": "Wall label",
+      "kind": "custom",
+      "refersTo": "wall-label",
+      "description": "Lettering set straight on the wall under a frame: title, display line, media line, a state line that changes in place, and the selected display’s actions beneath.",
+      "html": "<div class=\"ds-wall-text\"><div class=\"ds-label\"><div class=\"ds-label-title\">clip.webm</div><div class=\"ds-label-line\">Display 2 · BenQ EW3280U · 3840 × 2160</div><div class=\"ds-label-line\">Video · Fill</div><div class=\"ds-label-state\">Staged<span> · not on the desktop yet</span></div><div class=\"ds-label-actions\"><button class=\"ds-label-btn ds-label-primary\">Apply to Wallpaper</button><button class=\"ds-label-btn\">Adjust</button><button class=\"ds-label-btn\">More</button></div></div></div>",
+      "css": ".ds-wall-text { padding: 24px 28px; background: var(--bg, #16302c); } .ds-label { width: max-content; max-width: 34rem; color: var(--text, #f2eee6); font: 400 13px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; } .ds-label-title { margin-bottom: 4px; font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -0.005em; } .ds-label-line { font-size: 12px; color: var(--text-2, #b9c7c2); font-variant-numeric: tabular-nums; } .ds-label-state { margin-top: 4px; font-size: 12px; font-weight: 700; color: var(--accent-text, #f2cc2e); } .ds-label-state span { font-weight: 400; color: var(--text-2, #b9c7c2); } .ds-label-actions { display: flex; gap: 8px; margin-top: 12px; } .ds-label-btn { min-height: 28px; padding: 6px 14px; border-radius: 3px; border: 1px solid var(--border, rgba(242,238,230,0.16)); background: var(--fill, rgba(242,238,230,0.08)); color: var(--text, #f2eee6); font: inherit; font-weight: 600; cursor: pointer; transition: background 0.12s, transform 0.1s ease-out, filter 0.12s; } .ds-label-btn:hover { background: var(--fill-hover, rgba(242,238,230,0.15)); } .ds-label-btn:active { transform: scale(0.96); } .ds-label-btn:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; } .ds-label-primary { background: var(--accent-fill, #f2cc2e); border-color: transparent; color: var(--accent-ink, #0b0b0f); } .ds-label-primary:hover { background: var(--accent-fill, #f2cc2e); filter: brightness(1.12); }"
+    },
+    {
+      "name": "Primary button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one action that commits: accent fill with its derived ink. One per view.",
+      "html": "<button class=\"ds-btn-primary\">Apply to Wallpaper</button>",
+      "css": ".ds-btn-primary { min-height: 28px; padding: 6px 14px; border-radius: 3px; font: 600 13px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; cursor: pointer; transition: background 0.12s, transform 0.1s ease-out, filter 0.12s; border: 1px solid transparent; background: var(--accent-fill, #f2cc2e); color: var(--accent-ink, #0b0b0f); } .ds-btn-primary:hover { filter: brightness(1.12); } .ds-btn-primary:active { transform: scale(0.96); } .ds-btn-primary:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Default button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Translucent fill and a hairline; tints whatever surface it sits on.",
+      "html": "<button class=\"ds-btn\">Add to Library</button>",
+      "css": ".ds-btn { min-height: 28px; padding: 6px 14px; border-radius: 3px; font: 600 13px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; cursor: pointer; transition: background 0.12s, transform 0.1s ease-out, filter 0.12s; border: 1px solid var(--border, rgba(242,238,230,0.16)); background: var(--fill, rgba(242,238,230,0.08)); color: var(--text, #f2eee6); } .ds-btn:hover { background: var(--fill-hover, rgba(242,238,230,0.15)); } .ds-btn:active { transform: scale(0.96); } .ds-btn:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Header actions: no ground until hovered.",
+      "html": "<button class=\"ds-btn-ghost\">Pause all</button>",
+      "css": ".ds-btn-ghost { min-height: 28px; padding: 6px 14px; border-radius: 3px; font: 600 13px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; cursor: pointer; transition: background 0.12s, transform 0.1s ease-out, filter 0.12s; border: 1px solid transparent; background: transparent; color: var(--text, #f2eee6); } .ds-btn-ghost:hover { background: var(--fill, rgba(242,238,230,0.08)); } .ds-btn-ghost:active { transform: scale(0.96); } .ds-btn-ghost:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Filter chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Library type filters; the selected chip takes the accent fill.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">All</button><button class=\"ds-chip\" aria-pressed=\"false\">Video</button><button class=\"ds-chip\" aria-pressed=\"false\">Image</button><button class=\"ds-chip\" aria-pressed=\"false\">GIF</button></div>",
+      "css": ".ds-chips { display: flex; gap: 4px; } .ds-chip { padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border, rgba(242,238,230,0.16)); background: transparent; color: var(--text-2, #b9c7c2); font: 600 12px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; cursor: pointer; transition: background 0.15s, color 0.15s; } .ds-chip:hover { background: var(--fill, rgba(242,238,230,0.08)); } .ds-chip[aria-pressed='true'] { background: var(--accent-fill, #f2cc2e); border-color: transparent; color: var(--accent-ink, #0b0b0f); } .ds-chip:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Segmented control",
+      "kind": "custom",
+      "refersTo": "segmented",
+      "description": "One choice from a few equal options, such as Scaling.",
+      "html": "<div class=\"ds-seg\" role=\"group\"><button aria-pressed=\"false\">Fit</button><button aria-pressed=\"true\">Fill</button><button aria-pressed=\"false\">Stretch</button></div>",
+      "css": ".ds-seg { display: flex; width: 280px; padding: 2px; border-radius: 3px; background: var(--fill, rgba(242,238,230,0.08)); border: 1px solid var(--border, rgba(242,238,230,0.16)); } .ds-seg button { flex: 1; padding: 5px 8px; border: none; border-radius: 1px; background: transparent; color: var(--text-2, #b9c7c2); font: 600 12px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; cursor: pointer; transition: background 0.15s, color 0.15s; } .ds-seg button:hover { color: var(--text, #f2eee6); } .ds-seg button[aria-pressed='true'] { background: var(--accent-fill, #f2cc2e); color: var(--accent-ink, #0b0b0f); } .ds-seg button:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch",
+      "description": "On and off settings; accent fill when on.",
+      "html": "<button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\" aria-label=\"Keep on startup\"></button>",
+      "css": ".ds-switch { position: relative; width: 36px; height: 20px; padding: 0; border: none; border-radius: 16px; background: var(--accent-fill, #f2cc2e); cursor: pointer; transition: background 0.15s; } .ds-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.4); transform: translateX(16px); transition: transform 0.15s; } .ds-switch:hover { filter: brightness(1.08); } .ds-switch:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "The Library search box.",
+      "html": "<input class=\"ds-search\" type=\"search\" placeholder=\"Search library...\" aria-label=\"Search library\" />",
+      "css": ".ds-search { width: 240px; padding: 7px 11px; border-radius: 4px; border: 1px solid var(--border, rgba(242,238,230,0.16)); background: var(--fill, rgba(242,238,230,0.08)); color: var(--text, #f2eee6); font: 400 13px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; } .ds-search::placeholder { color: var(--text-2, #b9c7c2); } .ds-search:hover { border-color: var(--border-strong, rgba(242,238,230,0.3)); } .ds-search:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: 2px; }"
+    },
+    {
+      "name": "Library thumbnail",
+      "kind": "custom",
+      "refersTo": "live-badge",
+      "description": "A square-cornered tray thumbnail: type badge, off-white On N badge, name over a scrim, 3px accent border when selected.",
+      "html": "<button class=\"ds-thumb ds-thumb-selected\"><span class=\"ds-thumb-type\">Video</span><span class=\"ds-thumb-live\">On 2</span><span class=\"ds-thumb-name\">clip.webm</span></button>",
+      "css": ".ds-thumb { position: relative; display: block; width: 208px; height: 117px; padding: 0; border: none; background: var(--frame-fill, #0f211e); cursor: pointer; font: 600 12px/1.35 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; } .ds-thumb-selected::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--ring, #f2cc2e); pointer-events: none; } .ds-thumb-type { position: absolute; left: 5px; top: 5px; padding: 1px 6px; border-radius: 2px; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; } .ds-thumb-live { position: absolute; right: 5px; bottom: 5px; padding: 1px 6px; border-radius: 2px; background: #f2eee6; color: #16211f; font-size: 11px; } .ds-thumb-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 5px; text-align: left; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,0.78)); } .ds-thumb:hover { filter: brightness(1.08); } .ds-thumb:focus-visible { outline: 2px solid var(--accent-line, #f2cc2e); outline-offset: -2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Hang",
+    "overview": "The Studio window is a painted gallery wall at night. Every display on the desk hangs on it as a framed work, at its true relative size and in its real arrangement, with a wall label underneath that says what is on view. The label is lettering set straight on the wall, like vinyl wall text in a gallery: no card and no box. The wallpaper is the subject; everything else is wall, frame or lettering. The user's accent colour is the picture light: it rings the work being hung and fills the one action that puts it on the desktop.\n\nThe window has four fixed regions and nothing else: a slim header (name left; Music, Pause all, About, Settings right), the wall, a dark Library tray along the bottom that expands upward into a grid, and an Adjust sheet that slides in from the right only when asked for. Density is low on the wall and tight inside controls. A display's actions sit under its own label, not in a separate toolbar.\n\nThe system runs inside a WebView2 desktop window under a strict content security policy: no remote assets, so type is the system UI stack and icons are inline SVG paths. Every size is in rem and the root font size is multiplied by the Interface Size setting (0.92, 1.0, 1.06 or 1.22), so the whole interface scales as one. A dark theme (the wall at night) and a light theme (the same wall by daylight) both ship.",
+    "keyCharacteristics": [
+      "Displays as framed works at one shared scale; a label under each.",
+      "Labels are lettering on the wall, with no ground of their own.",
+      "One user-chosen accent hue, plus a fixed pin gold for kept and favourite marks.",
+      "Near-square corners; round shapes only for knobs, swatches and small marks.",
+      "Flat chrome; shadow only under hung frames and transient overlays.",
+      "State is always worded as well as coloured: \"On view\", \"Paused by you\", \"Staged · not on the desktop yet\"."
+    ],
+    "rules": [
+      {
+        "name": "The Picture Light Rule",
+        "body": "The accent is the only hue the user's choice puts on the chrome. It marks three things: what is selected, what is switched on, and the one primary action. Everything else is green, black or off-white, with one fixed exception: Pin Gold on the Keep on startup marker and the favourite star.",
+        "section": "colors"
+      },
+      {
+        "name": "The Derived Pair Rule",
+        "body": "Never put text on the raw accent, and never use the raw accent as text, line or fill on a daylight surface. Filled controls take the fill and ink pair; accent text takes the accent-text form and accent lines the accent-line form, which resolve to the daylight colour in the light theme; at night accent text resolves to the night form and accent lines to the raw hue. The raw hue is referenced only to define those forms and the ring. Fill, ink and the daylight form are computed in `windows/ui/js/ui.js` to reach 4.5:1 for every one of the nine hues, and `windows/checks/logic.mjs` fails the build if any falls short. At night the accent-text form is the hue lightened until it reaches 4.5:1 on the lit band of the wall (Gold needs no change; Ember and Aurora are lightened noticeably). The check covers the fill and ink pair, the daylight form on wall, chrome and tray, and the night form on wall, lit wall, chrome and tray.",
+        "section": "colors"
+      },
+      {
+        "name": "The Daylight Keyline Rule",
+        "body": "On the light wall the selection ring is separated from the frame by a ring of wall colour and backed by a 3px dark keyline, so a pale accent still reads. The keyline belongs to the frame ring alone; every other accent line switches to the darkened daylight form instead.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Any line that carries numbers which change or line up (resolutions, counts, times, slider read-outs) uses tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rem Rule",
+        "body": "Type and control sizes are written in rem so the Interface Size setting scales them together. Pixels are kept for fine details that should not scale: hairlines, the 2px ring and hang corner, the 3px selected border, 4px thumbnail gaps.",
+        "section": "typography"
+      },
+      {
+        "name": "The True Scale Rule",
+        "body": "Frames are sized and placed by the displays' real bounds, with one shared scale. Never equalise, reorder or grid them.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Line of Labels Rule",
+        "body": "Labels in a row share a baseline under the lowest frame and never overlap a frame, the ring, or each other.",
+        "section": "layout"
+      },
+      {
+        "name": "The Hung, Not Floating Rule",
+        "body": "A surface at rest on the wall, tray or sheet has no shadow. Only a frame, a knob, or an overlay that will be dismissed may cast one.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** hang every display at one shared scale in its real arrangement, with its label on the row line beneath.",
+      "**Do** put a display's actions under its own label, with at most one primary button; when there is nothing to apply, say \"Up to date\" in that slot.",
+      "**Do** word every state as well as colouring it, and change the state line in place.",
+      "**Do** take filled-accent colours from the derived fill and ink pair, accent text from the accent-text form and accent lines from the accent-line form.",
+      "**Do** set wall labels as plain lettering in the wall text colours, so they follow the theme with the wall.",
+      "**Do** write sizes in rem so Interface Size scales them; keep pixels for fine details that should not scale.",
+      "**Do** keep icons as inline 24-unit stroke paths (1.7 stroke, round caps) in the current text colour; only transport icons are filled.",
+      "**Do** give every interactive element a visible focus state; the house form is a 2px outline at a 2px offset.",
+      "**Do** honour reduced motion by removing movement and keeping colour and opacity feedback."
+    ],
+    "donts": [
+      "**Don't** introduce another chrome hue. Green, black, off-white, the one accent and Pin Gold are the whole palette; `ok`, `warn` and `danger` are for state words, warnings and destructive actions only.",
+      "**Don't** put text directly on a raw accent hue, or use the raw accent for text, lines or fills on a daylight surface; it belongs to the picture-light ring.",
+      "**Don't** put a card, box or panel on the wall. The wall holds frames, their lettering and their buttons.",
+      "**Don't** give a resting surface a shadow, or round a frame or thumbnail beyond 2px.",
+      "**Don't** load a font, image or script from the network; the content security policy forbids it and the type is the system stack for that reason.",
+      "**Don't** equalise frame sizes, reorder displays or lay them out in a grid.",
+      "**Don't** show two primary buttons in one view, or a disabled primary when there is nothing to apply."
+    ]
+  }
+}

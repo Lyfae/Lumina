@@ -4,7 +4,7 @@ body { background: var(--chrome); }
 .w-head { display: flex; align-items: center; gap: 0.65rem; cursor: grab; }
 .w-art { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: var(--radius); color: var(--accent-ink); background: var(--accent-fill); }
 .w-art svg { width: 1.4rem; height: 1.4rem; pointer-events: none; }
-.w-title { font-size: 0.875rem; font-weight: 600; }
+.w-title { font-size: 0.9375rem; font-weight: 700; }
 .w-error { color: var(--danger); }
 .w-play { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent-fill); color: var(--accent-ink); }
 .w-play:hover { background: var(--accent-fill); color: var(--accent-ink); filter: brightness(1.12); }

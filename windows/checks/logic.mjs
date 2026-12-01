@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 globalThis.window = { __TAURI__: { core: {}, event: {} }, matchMedia: () => ({ matches: true, addEventListener() {} }) };
 const crop = await import('../ui/js/crop.js');
 const { computeLayout, isFullCrop } = await import('../ui/js/renderer.js');
-const { isNewerVersion, formatTime, fileName, baseName, accentPair, accentOnLabel, contrast, ACCENTS } = await import('../ui/js/ui.js');
+const { isNewerVersion, formatTime, fileName, baseName, accentPair, accentOnLight, accentOnDark, contrast, ACCENTS } = await import('../ui/js/ui.js');
 
 const near = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 const inside = (r) => {
@@ -112,8 +112,12 @@ test('every accent gives readable text on filled controls', () => {
   for (const [key, , hex] of ACCENTS) {
     const { fill, ink } = accentPair(hex);
     assert.ok(contrast(fill, ink) >= 4.5, `${key}: ${contrast(fill, ink).toFixed(2)}`);
-    for (const label of ['#f2eee6', '#ffffff', '#dde4de']) {
-      assert.ok(contrast(accentOnLabel(hex), label) >= 4.5, `${key} on ${label}`);
+    // As text: on every daylight surface (wall, chrome, tray) and every night one.
+    for (const surface of ['#dde4de', '#f3f5f1', '#c5cfc8']) {
+      assert.ok(contrast(accentOnLight(hex), surface) >= 4.5, `${key} on light ${surface}`);
+    }
+    for (const surface of ['#16302c', '#1e423c', '#10241f', '#0c1b19']) {
+      assert.ok(contrast(accentOnDark(hex), surface) >= 4.5, `${key} on dark ${surface}`);
     }
   }
 });

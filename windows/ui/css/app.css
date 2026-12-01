@@ -11,7 +11,11 @@
   --accent: #f2cc2e;
   --accent-fill: #f2cc2e;
   --accent-ink: #0b0b0f;
-  --accent-text: var(--accent);
+  /* The accent as text. ui.js sets --accent-night and --accent-daylight so it
+     reaches 4.5:1 on every surface of the theme in use. */
+  --accent-night: #f2cc2e;
+  --accent-daylight: #615212;
+  --accent-text: var(--accent-night);
   /* The accent as a line or fill on chrome (focus rings, slider fill, selected
      borders). On daylight surfaces it uses the darkened form so it keeps 3:1. */
   --accent-line: var(--accent);
@@ -29,7 +33,6 @@
   --wall-lit: #1e423c;
   --tray: #0c1b19;
   --chrome: #10241f;
-  --card: #1b3a35;
   --card-2: #22463f;
   --text: #f2eee6;
   --text-2: #b9c7c2;
@@ -46,7 +49,6 @@
   --ring: var(--accent);
   --ring-key: transparent;
   --ring-gap: transparent;
-  --accent-on-label: #6d5c15;
   --ok: #7bd3a8;
   --warn: #f0b45a;
   --danger: #ff8f85;
@@ -64,13 +66,12 @@
   --wall-lit: #ebefea;
   --tray: #c5cfc8;
   --chrome: #f3f5f1;
-  --card: #ffffff;
   --card-2: #ffffff;
   --text: #16211f;
   --text-2: #46544f;
-  --text-3: #4d5b57;
-  --accent-text: var(--accent-on-label);
-  --accent-line: var(--accent-on-label);
+  --text-3: #465350;
+  --accent-text: var(--accent-daylight);
+  --accent-line: var(--accent-daylight);
   --pin: #7a5b00;
   --border: rgba(22, 33, 31, 0.16);
   --border-strong: rgba(22, 33, 31, 0.32);
