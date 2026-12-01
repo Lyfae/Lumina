@@ -74,6 +74,12 @@ No subscription. No account. Just your wallpapers.
 
 ---
 
+## Windows
+
+A Windows build lives in [`windows/`](windows/README.md): the same Studio, wallpapers behind your desktop icons on every display, and automatic pausing behind maximized or fullscreen apps. It is built from source for now (`cd windows && cargo build --release`).
+
+---
+
 ## Requirements
 
 - Mac running **macOS 15 Sequoia** or later  

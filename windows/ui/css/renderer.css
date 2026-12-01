@@ -1,0 +1,7 @@
+/* Layer stack used by js/renderer.js (wallpaper surfaces and the Studio preview). */
+.lr-root { position: relative; overflow: hidden; background: #000; contain: strict; }
+.lr-stage, .lr-fade, .lr-layer, .lr-tint { position: absolute; inset: 0; }
+.lr-layer { opacity: 0; }
+.lr-frame { position: absolute; overflow: hidden; }
+.lr-frame > * { position: absolute; display: block; object-fit: fill; max-width: none; }
+.lr-tint { pointer-events: none; }
