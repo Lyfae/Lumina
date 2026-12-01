@@ -2,7 +2,7 @@
 body { background: var(--chrome); }
 #widget { display: flex; flex-direction: column; gap: 0.55rem; height: 100vh; padding: 0.75rem; }
 .w-head { display: flex; align-items: center; gap: 0.65rem; cursor: grab; }
-.w-art { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: 0.6rem; color: var(--accent-ink); background: var(--accent-fill); }
+.w-art { display: grid; place-items: center; width: 3rem; height: 3rem; flex: none; border-radius: var(--radius); color: var(--accent-ink); background: var(--accent-fill); }
 .w-art svg { width: 1.4rem; height: 1.4rem; pointer-events: none; }
 .w-title { font-size: 0.875rem; font-weight: 600; }
 .w-error { color: var(--danger); }
@@ -10,8 +10,8 @@ body { background: var(--chrome); }
 .w-play:hover { background: var(--accent-fill); color: var(--accent-ink); filter: brightness(1.12); }
 .w-wave { flex: 1; display: flex; align-items: center; gap: 2px; height: 1.9rem; cursor: pointer; touch-action: none; }
 .w-wave span { flex: 1; min-height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--text) 22%, transparent); transition: height 0.2s; pointer-events: none; }
-.w-wave span.played { background: var(--accent); }
-.w-wave.paused span.played { background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.w-wave span.played { background: var(--accent-line); }
+.w-wave.paused span.played { background: color-mix(in srgb, var(--accent-line) 60%, transparent); }
 .w-controls { display: flex; align-items: center; gap: 0.1rem; }
 .w-controls .icon-btn { width: 1.75rem; height: 1.75rem; }
 .w-controls .icon-btn svg { width: 1rem; height: 1rem; }

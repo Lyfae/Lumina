@@ -43,7 +43,7 @@ right-click for Music Widget, Pause Wallpapers and Quit.
 | Storage | `src/store.rs`, `src/model.rs` | One JSON file, written atomically with a backup. Tolerant load, record by record. |
 | Commands | `src/commands.rs` | The only calls the UI can make. Every one validates its input. |
 | Renderer | `ui/js/renderer.js` | Draws a wallpaper with `<video>`/`<img>` and CSS. The same class draws the desktop surface and the Studio preview. |
-| Studio | `ui/js/studio.js`, `dialogs.js`, `music.js` | Library, display picker, preview, crop, adjustments, slideshow builder, settings. |
+| Studio | `ui/js/studio.js`, `dialogs.js`, `music.js` | The gallery wall of displays, Library tray, live preview, crop, Adjust sheet, slideshow builder, settings. |
 | Music | `ui/js/widget.js` | The floating widget is also the audio player; Studio's music bar is its remote control. |
 
 Data lives in `%APPDATA%\com.lyfae.lumina\state.json`; the thumbnail cache is in
@@ -93,22 +93,28 @@ by seeing icons on top.
 
 ## Design
 
-Studio was audited and refined with [Impeccable](https://impeccable.style) (installed
-in `.claude/skills/impeccable`). Its rendered-page detector went from 16 findings to 2
-whole-page heuristics. What changed:
+Studio's look is "The Hang": the window is a gallery wall. Each display hangs on it as
+a framed work at its true relative size and arrangement, with its label lettered on
+the wall underneath, saying what is on view and whether it is playing. The direction was chosen by the
+owner from a set of sketched options produced with [Impeccable](https://impeccable.style)
+(installed in `.claude/skills/impeccable`); the design system is recorded in
+`DESIGN.md` and the product brief in `PRODUCT.md` at the repository root.
 
-- The preview leads: side columns flex with the window, giving the preview about 40%
-  more width at the default size.
-- Adjust is one continuous inspector with a real type scale (20/17/15/13/12) and a
-  spacing rhythm (4 inside a field, 16 between fields, 24 around section breaks).
-- One primary action. When there is nothing to apply the slot says so instead of
-  showing a disabled button.
-- Text on filled accent controls reaches 4.5:1 for every accent colour (checked in
-  `checks/logic.mjs`). No text under 11px; body text is 12px or more.
+- **The wall leads.** No permanent side panels. The selected display's frame holds the
+  live preview; under its label sit Apply to Wallpaper, Adjust, Crop and More.
+- **Library** is a tray of edge-to-edge thumbnails along the bottom that expands to a
+  full grid. **Adjust** is a sheet from the right, closed until asked for. **Music** is
+  a popover in the header. While any of these is open the wall shows only the selected
+  display, large, and the others shrink to small buttons.
+- **Colour** does jobs: the deep green wall, near-black frames, and the accent as the
+  picture light (selection ring and primary action). Text on accent-filled controls,
+  and the accent used as text or as a line on light surfaces, reach 4.5:1 for all nine
+  accents (checked in `checks/logic.mjs`).
+- **Labels state the truth in place:** Staged, On view, or Paused with the reason.
 - Dialogs hold keyboard focus and return it; the crop rectangle can be moved and
-  resized from the keyboard; library cards no longer nest one button in another.
+  resized from the keyboard; no button nests inside another.
 
-To re-run: start a debug build, then
+To re-run Impeccable's rendered-page detector: start a debug build, then
 `.claude/skills/impeccable/scripts/impeccable detect --cdp 9223 --target studio.html --json`.
 
 ## Checks

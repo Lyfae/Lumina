@@ -2,7 +2,7 @@
 
 import { app, hasMedia, monitors, playbackText, selectedMonitor } from './state.js';
 import {
-  ACCENTS, UI_SCALES, applyAppearance, call, clear, fileName, h, icon, invoke, isNewerVersion,
+  ACCENTS, DEFAULT_ACCENT, UI_SCALES, applyAppearance, call, clear, fileName, h, icon, invoke, isNewerVersion,
   openModal, range, segmented, toast, toggle,
 } from './ui.js';
 import { ensureThumbnails, thumbUrl } from './thumbs.js';
@@ -63,7 +63,7 @@ export function openSettings() {
               h('button.swatch', {
                 title: label,
                 'aria-label': label,
-                'aria-pressed': String((ui.accent || 'blue') === key),
+                'aria-pressed': String((ui.accent || DEFAULT_ACCENT) === key),
                 style: { background: color },
                 onclick: () => setUi({ accent: key }),
               }),
@@ -167,7 +167,7 @@ export function openAbout() {
     width: '34rem',
     body: [
       h('div.about-hero', h('div.brand-tile.big', h('img', { src: 'assets/app-icon.png', alt: '' })),
-        h('div.col', h('div.title', 'Lumina Studio'), h('div', { style: { color: 'var(--accent)' } }, `Version ${app.snapshot.version} for Windows`),
+        h('div.col', h('div.title', 'Lumina Studio'), h('div', { style: { color: 'var(--accent-text)' } }, `Version ${app.snapshot.version} for Windows`),
           h('div.small.muted', 'Live wallpapers for every display. Free, fast, and battery-friendly.'))),
       h('pre.status-card', lines.join('\n')),
       h('h3', 'Changelog'),

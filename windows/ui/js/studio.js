@@ -1,10 +1,12 @@
-// Lumina Studio: library, display picker, live preview, crop tool, adjustments.
+// Lumina Studio, "The Hang": the window is a gallery wall. Each display hangs on it
+// as a framed work at its true relative size with a wall label underneath. The
+// Library is a tray along the bottom and Adjust is a sheet that opens on request.
 
 import { WallpaperRenderer, computeLayout, fileUrl, isFullCrop } from './renderer.js';
 import { centeredCrop, fitCropToAspect, moveCrop, normalisedAspect, resizeCrop } from './crop.js';
 import {
   ADJUSTMENT_KEYS, FULL_CROP, app, applied, defaultAssignment, hasMedia, isDirty, loadDraft,
-  mediaTypeOf, monitorLabel, monitors, playbackText, reconcileSelection, selectMonitor,
+  monitors, playbackText, reconcileSelection, selectMonitor,
   selectedMonitor,
 } from './state.js';
 import {
@@ -19,52 +21,56 @@ const root = document.getElementById('app');
 const el = {};
 let renderer = null;
 
+// Adjust starts closed every time: the wall is the first thing you see.
+app.adjustOpen = false;
+app.libraryOpen = false;
+
 // ---- layout shell --------------------------------------------------------------
 
 function buildShell() {
-  el.status = h('span.pill');
-  el.pauseBtn = h('button.btn', { onclick: togglePauseAll });
+  el.musicLabel = h('span.truncate', 'Music');
+  el.musicChip = h('button.btn.ghost.music-chip', { 'aria-haspopup': 'dialog', 'aria-expanded': 'false', title: 'Ambient music', onclick: toggleMusic }, icon('music'), el.musicLabel);
+  el.pauseBtn = h('button.btn.ghost', { onclick: togglePauseAll });
+  el.music = h('div.music', { hidden: true, role: 'dialog', 'aria-label': 'Ambient music' });
   el.top = h(
     'header.topbar',
-    h('div.brand-tile', h('img', { src: 'assets/app-icon.png', alt: '' })),
-    h('div.col', h('h1.title', 'Lumina Studio'), h('div.small.muted', 'Live wallpapers')),
-    h('div.grow'),
-    el.status,
+    h('h1.title', 'Lumina Studio'),
+    el.musicChip,
     el.pauseBtn,
     h('button.icon-btn', { title: 'About Lumina', onclick: openAbout }, icon('info')),
     h('button.icon-btn', { title: 'Settings', onclick: openSettings }, icon('settings')),
+    el.music,
   );
   el.banner = h('div.banners');
-  el.library = h('aside.library', { 'aria-label': 'Library' });
-  el.displays = h('div.displays', { role: 'group', 'aria-label': 'Displays' });
-  el.previewBox = h('div.preview-box');
+
+  el.pieces = h('div.pieces');
+  el.minis = h('div.minis', { hidden: true, role: 'group', 'aria-label': 'Other displays' });
+  el.previewBox = h('div.preview-box', { hidden: true });
   el.preview = h('div.preview-surface', { role: 'img', 'aria-label': 'Wallpaper preview' });
   el.cropLayer = h('div.crop-layer', { hidden: true });
   el.previewEmpty = h('div.preview-empty');
   el.previewNote = h('div.preview-note', { hidden: true });
   el.previewBox.append(el.preview, el.cropLayer, el.previewEmpty, el.previewNote);
-  el.previewWrap = h('div.preview-wrap', el.previewBox);
-  el.cropBar = h('div.crop-bar', { hidden: true });
-  el.adjust = h('aside.adjust', { 'aria-label': 'Adjustments' });
-  el.actions = h('div.actions');
-  el.music = h('footer.music', { 'aria-label': 'Ambient music' });
-  root.append(
-    el.top,
-    el.banner,
-    h(
-      'main',
-      el.library,
-      h(
-        'section.config',
-        el.displays,
-        h('div.work', h('div.stage-col', el.previewWrap, el.cropBar), el.adjust),
-        el.actions,
-      ),
-    ),
-    el.music,
-  );
+  el.wall = h('div.wall', { role: 'group', 'aria-label': 'Your displays' }, el.pieces, el.previewBox, el.minis);
+
+  el.tray = h('section.tray', { 'aria-label': 'Library' });
+  el.adjust = h('aside.adjust', { 'aria-label': 'Adjust', hidden: true });
+  root.append(el.top, el.banner, h('main', h('div.wall-col', el.wall, el.tray), el.adjust));
+
   renderer = new WallpaperRenderer(el.preview, { preview: true });
-  new ResizeObserver(sizePreview).observe(el.previewWrap);
+  new ResizeObserver(layoutWall).observe(el.wall);
+}
+
+function toggleMusic(force) {
+  const open = typeof force === 'boolean' ? force : el.music.hidden;
+  el.music.hidden = !open;
+  el.musicChip.setAttribute('aria-expanded', String(open));
+}
+
+function onMusicSummary({ title, playing }) {
+  el.musicLabel.textContent = title || 'Music';
+  el.musicChip.classList.toggle('playing', playing);
+  el.musicChip.title = title ? `${playing ? 'Playing' : 'Paused'}: ${title}` : 'Ambient music';
 }
 
 // ---- top bar and banners -------------------------------------------------------
@@ -72,16 +78,6 @@ function buildShell() {
 function renderTop() {
   const status = app.snapshot.status;
   const live = Object.keys(app.snapshot.data.assignments).filter((id) => monitors().some((m) => m.id === id));
-  const playback = status.playback[app.selectedMonitor];
-  const hasLive = !!applied();
-  let text = 'No wallpaper on this display';
-  let kind = '';
-  if (hasLive) {
-    text = playbackText(playback);
-    kind = playback?.paused ? 'warn' : 'ok';
-  }
-  el.status.className = `pill ${kind}`;
-  clear(el.status, hasLive ? h('span.dot') : null, text);
   clear(el.pauseBtn, icon(status.userPaused ? 'play' : 'pause'), status.userPaused ? 'Resume all' : 'Pause all');
   el.pauseBtn.disabled = live.length === 0;
   el.pauseBtn.title = status.userPaused ? 'Resume every wallpaper' : 'Pause every wallpaper';
@@ -145,22 +141,15 @@ function liveOn(path) {
 }
 
 function renderLibrary() {
-  el.library.classList.toggle('collapsed', app.libraryCollapsed);
+  el.tray.classList.toggle('open', app.libraryOpen);
   const count = app.snapshot.data.library.length;
-  const collapse = () => {
-    app.libraryCollapsed = !app.libraryCollapsed;
-    localStorage.setItem('lumina.libraryCollapsed', app.libraryCollapsed ? '1' : '0');
+  const expand = () => {
+    app.libraryOpen = !app.libraryOpen;
     renderLibrary();
+    // The wall gives up space to the open tray by showing only the selected display.
+    renderWall();
+    renderActions();
   };
-  if (app.libraryCollapsed) {
-    clear(
-      el.library,
-      h('button.icon-btn', { title: 'Show library', onclick: collapse }, icon('chevronRight')),
-      h('div.rail-label', `Library · ${count}`),
-    );
-    return;
-  }
-
   const search = h('input.search', {
     type: 'search',
     placeholder: 'Search library…',
@@ -173,31 +162,30 @@ function renderLibrary() {
   });
   el.grid = h('div.grid');
   clear(
-    el.library,
+    el.tray,
     h(
-      'div.lib-head',
-      h('button.icon-btn', { title: 'Hide library', onclick: collapse }, icon('chevronLeft')),
-      h('div.col.grow', h('h2.title', 'Library'), h('div.small.muted', 'Click to preview, double-click to apply')),
-      h('span.pill', String(count)),
-    ),
-    search,
-    h(
-      'div.chips',
-      FILTERS.map(([key, label]) =>
-        // Favourites are marked with a star everywhere else, so the filter is one too.
-        key === 'starred'
-          ? h('button.chip.icon-chip', { title: 'Starred', 'aria-label': 'Starred', 'aria-pressed': String(app.filter === key), onclick: () => { app.filter = key; renderLibrary(); } }, icon('star', app.filter === key ? 'fill' : ''))
-          : h('button.chip', { 'aria-pressed': String(app.filter === key), onclick: () => { app.filter = key; renderLibrary(); } }, label),
+      'div.tray-side',
+      h(
+        'div.tray-head',
+        h('h2.title', 'Library'),
+        h('span.count', `${count} ${count === 1 ? 'wallpaper' : 'wallpapers'}`),
+        h('button.icon-btn', { title: app.libraryOpen ? 'Collapse library' : 'Show the whole library', 'aria-expanded': String(app.libraryOpen), onclick: expand }, icon(app.libraryOpen ? 'down' : 'up')),
       ),
+      search,
+      h(
+        'div.chips',
+        FILTERS.map(([key, label]) =>
+          // Favourites are marked with a star everywhere else, so the filter is one too.
+          key === 'starred'
+            ? h('button.chip.icon-chip', { title: 'Starred', 'aria-label': 'Starred', 'aria-pressed': String(app.filter === key), onclick: () => { app.filter = key; renderLibrary(); } }, icon('star', app.filter === key ? 'fill' : ''))
+            : h('button.chip', { 'aria-pressed': String(app.filter === key), onclick: () => { app.filter = key; renderLibrary(); } }, label),
+        ),
+      ),
+      h('button.btn', { onclick: addToLibrary }, icon('plus'), 'Add to Library'),
     ),
     el.grid,
-    h('button.btn.block', { onclick: addToLibrary }, icon('plus'), 'Add to Library'),
   );
   renderGrid();
-}
-
-function emptyState(title, subtitle, action) {
-  return h('div.empty', h('div.empty-title', title), h('div.muted', subtitle), action);
 }
 
 function renderGrid() {
@@ -214,15 +202,23 @@ function renderGrid() {
       state = emptyState(`No results for "${app.query.trim()}"`, 'Try a different search, or clear it to see everything.',
         h('button.btn', { onclick: () => { app.query = ''; renderLibrary(); } }, 'Clear Search'));
     } else if (app.filter === 'starred') {
-      state = emptyState('No favorites yet', 'Star wallpapers in the grid to find them quickly here.', showAll);
+      state = emptyState('No favorites yet', 'Star wallpapers to find them quickly here.', showAll);
     } else {
       state = emptyState('Nothing matches this filter', 'Show all wallpapers or add more media.', showAll);
     }
     clear(el.grid, state);
     return;
   }
-  clear(el.grid, items.map(renderCard));
+  clear(
+    el.grid,
+    h('button.add-tile', { type: 'button', onclick: addToLibrary, title: 'Add to Library' }, icon('plus'), 'Add'),
+    items.map(renderCard),
+  );
   ensureThumbnails(items.filter((i) => !i.missing), updateThumb);
+}
+
+function emptyState(title, subtitle, action) {
+  return h('div.empty', h('div.col', h('div.empty-title', title), h('div.muted', subtitle)), action);
 }
 
 function renderCard(item) {
@@ -296,6 +292,8 @@ function updateThumb(path) {
   for (const thumb of el.grid?.querySelectorAll('.thumb') || []) {
     if (thumb.dataset.path === path && item) paintThumb(thumb, item);
   }
+  // A frame on the wall may have been waiting for this thumbnail.
+  if (monitors().some((m) => m.id !== app.selectedMonitor && posterPath(applied(m.id)) === path)) renderWall();
 }
 
 async function addToLibrary() {
@@ -358,37 +356,282 @@ function chooseMedia(item, applyNow = false) {
   if (applyNow) applyDraft();
 }
 
-// ---- displays ------------------------------------------------------------------
+// ---- the wall ------------------------------------------------------------------
 
-function renderDisplays() {
-  const list = monitors();
-  if (!list.length) {
-    clear(el.displays, h('div.muted', 'No displays detected.'));
+const KIND = { video: 'Video', animatedImage: 'GIF', image: 'Image' };
+
+/// While a display is being adjusted or cropped, or the Library is open, the wall
+/// shows only that display and the others shrink to small buttons.
+function focusMode() {
+  return app.adjustOpen || app.cropMode || app.libraryOpen;
+}
+
+function posterPath(a) {
+  if (!hasMedia(a)) return null;
+  return a.slideshowItems?.length ? a.slideshowItems[0] : a.filePath;
+}
+
+function mediaTitle(a) {
+  if (!hasMedia(a)) return 'Nothing on view';
+  const n = a.slideshowItems.length;
+  if (n) return `Slideshow of ${n} image${n === 1 ? '' : 's'}`;
+  return fileName(a.filePath);
+}
+
+/// The settings that differ from their defaults, as short phrases for the label.
+function adjustmentSummary(a) {
+  const out = [];
+  const pct = (v) => `${v > 0 ? '+' : ''}${Math.round(v * 100)}%`;
+  if (a.slideshowItems.length) {
+    out.push(`${a.slideshowInterval}s each`, a.slideshowTransition === 'cut' ? 'Cut' : 'Fade');
+    if (a.slideshowKenBurnsEnabled) out.push('Ken Burns');
+  } else {
+    out.push({ fit: 'Fit', fill: 'Fill', stretch: 'Stretch' }[a.scaling] || 'Fill');
+    if (!isFullCrop(a.cropRect)) out.push('Cropped');
+  }
+  if (Math.abs(a.brightness) > 0.001) out.push(`Brightness ${pct(a.brightness)}`);
+  if (a.opacity < 0.999) out.push(`Opacity ${Math.round(a.opacity * 100)}%`);
+  if (a.grayscale) out.push('Grayscale');
+  else if (Math.abs(a.saturation - 1) > 0.01) out.push(`Saturation ${a.saturation.toFixed(2)}`);
+  if (Math.abs(a.hue) > 0.5) out.push(`Hue ${a.hue > 0 ? '+' : ''}${Math.round(a.hue)}°`);
+  if (a.mediaType === 'video' && !a.slideshowItems.length) {
+    if (a.useStaticVideoFrame) out.push('Frozen frame');
+    else {
+      if (Math.abs(a.playbackSpeed - 1) > 0.001) out.push(`${a.playbackSpeed.toFixed(2)}x`);
+      if (a.loopMode !== 'loop') out.push(a.loopMode === 'once' ? 'Play Once' : 'Bounce');
+    }
+    if (a.audioVolume >= 0.01) out.push(`Volume ${Math.round(a.audioVolume * 100)}%`);
+  }
+  return out;
+}
+
+function renderLabel(monitor, a, staged, selected = false) {
+  const live = applied(monitor.id);
+  const media = hasMedia(a);
+  const kind = !media ? null : a.slideshowItems.length ? 'Slideshow' : KIND[a.mediaType] || 'Media';
+  let state = null;
+  if (staged) state = h('div.label-state.staged', 'Staged', h('span.detail', ' · not on the desktop yet'));
+  else if (live) {
+    const playback = app.snapshot.status.playback[monitor.id];
+    state = playback?.paused
+      ? h('div.label-state.paused', playbackText(playback))
+      : h('div.label-state.on', 'On view');
+  }
+  return h(
+    'div.label',
+    h('div.label-title', a?.keepOnStartup && media ? icon('pin') : null, h('span.truncate', mediaTitle(a))),
+    h('div.label-line.truncate', `Display ${monitor.index + 1} · ${monitor.name} · ${monitor.bounds.width} × ${monitor.bounds.height}`),
+    media ? h('div.label-line.truncate', [kind, ...adjustmentSummary(a)].join(' · ')) : null,
+    state,
+    selected ? h('div.label-actions', { role: 'group', 'aria-label': `Actions for display ${monitor.index + 1}` }, app.cropMode ? cropActions() : labelActions()) : null,
+  );
+}
+
+let applying = false;
+
+/// The actions for the selected display, set under its wall label.
+function labelActions() {
+  const d = app.draft;
+  const live = applied();
+  const dirty = isDirty();
+  const media = hasMedia(d);
+  // One primary action at most. When there is nothing to apply the slot states
+  // where things stand instead of showing a dead button.
+  let lead = null;
+  if (media && dirty) {
+    lead = h('button.btn.primary.apply', { disabled: applying, onclick: applyDraft, title: 'Apply to Wallpaper (Ctrl+Enter)' },
+      applying ? h('span.spinner') : icon('check'), applying ? 'Applying…' : 'Apply to Wallpaper');
+  } else if (media) {
+    lead = h('div.apply-state.ok', { role: 'status' }, icon('check'), 'Up to date');
+  }
+
+  const more = [];
+  if (dirty && live) more.push({ label: 'Revert to what is on the desktop', action: () => { loadDraft(); exitCrop(); renderAll(); } });
+  if (media) {
+    more.push({ label: 'Reset Adjustments', action: resetAdjustments });
+    more.push({ label: d.keepOnStartup ? 'Stop keeping on startup' : 'Keep on startup', action: () => setKeepOnStartup(!d.keepOnStartup) });
+  }
+  more.push({ label: d.slideshowItems.length ? 'Configure Slideshow…' : 'Create Slideshow…', action: () => openSlideshow(renderAll) });
+  if (live) more.push('-', { label: 'Clear this display', danger: true, action: clearDisplay });
+
+  return [
+    lead,
+    media ? h('button.btn', { 'aria-pressed': String(app.adjustOpen), 'aria-expanded': String(app.adjustOpen), onclick: toggleAdjust }, icon('sliders'), 'Adjust') : null,
+    canCrop() ? h('button.btn', { onclick: enterCrop }, icon('crop'), isFullCrop(d.cropRect) ? 'Crop' : 'Edit Crop') : null,
+    h('button.btn', {
+      'aria-haspopup': 'menu',
+      title: 'More actions for this display',
+      onclick: (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        openMenu(rect.left, rect.bottom + 4, more);
+      },
+    }, 'More'),
+  ];
+}
+
+function renderPiece(monitor) {
+  const selected = monitor.id === app.selectedMonitor;
+  const a = selected ? app.draft : applied(monitor.id);
+  const staged = selected && isDirty();
+  const frame = h('div.frame');
+  if (!selected) {
+    // A still of what is on that display; an empty frame is simply empty.
+    const url = thumbUrl(posterPath(a) || '');
+    if (url && url !== 'fail') frame.append(h('img', { src: url, alt: '', draggable: false }));
+    else if (hasMedia(a)) frame.append(h('span.vacant', mediaTitle(a)));
+  }
+  // The frame is the button that selects a display; the label beside it holds
+  // that display's own buttons, so neither nests inside the other.
+  return h(
+    `div.piece${selected ? '.selected' : ''}${staged ? '.staged' : ''}`,
+    { dataset: { monitor: monitor.id } },
+    h(
+      'button.hang',
+      {
+        type: 'button',
+        'aria-pressed': String(selected),
+        'aria-label': `Display ${monitor.index + 1}, ${monitor.name}: ${mediaTitle(a)}`,
+        onclick: () => switchDisplay(monitor.id),
+      },
+      frame,
+    ),
+    renderLabel(monitor, a, staged, selected),
+  );
+}
+
+function renderWall() {
+  const all = monitors();
+  if (!all.length) {
+    clear(el.pieces, h('div.empty', h('div.col', h('div.empty-title', 'No displays detected'), h('div.muted', 'Connect a display to get started.'))));
+    el.previewBox.hidden = true;
+    el.minis.hidden = true;
     return;
   }
+  const focus = focusMode();
+  const shown = focus ? all.filter((m) => m.id === app.selectedMonitor) : all;
+  clear(el.pieces, shown.map(renderPiece));
+
+  const others = focus ? all.filter((m) => m.id !== app.selectedMonitor) : [];
+  el.minis.hidden = !others.length;
   clear(
-    el.displays,
-    list.map((m) => {
-      const live = applied(m.id);
-      const playback = app.snapshot.status.playback[m.id];
-      const state = !live ? 'none' : playback?.paused ? 'paused' : 'live';
-      return h(
-        `button.display${m.id === app.selectedMonitor ? '.selected' : ''}`,
-        {
-          title: !live ? 'No wallpaper' : playbackText(playback),
-          'aria-pressed': String(m.id === app.selectedMonitor),
-          onclick: () => switchDisplay(m.id),
-        },
-        h('div.display-screen', { style: { aspectRatio: `${m.bounds.width} / ${m.bounds.height}` } }, String(m.index + 1)),
-        h(
-          'div.col.grow',
-          h('div.row', h('strong.truncate', m.name), m.primary ? h('span.pill', 'Main') : null, live?.keepOnStartup ? h('span.pill.pin', icon('pin'), 'Pinned') : null),
-          h('div.small.muted.mono', `${m.bounds.width} × ${m.bounds.height}`, m.scale !== 1 ? ` · ${Math.round(m.scale * 100)}%` : ''),
-        ),
-        h(`span.state.${state}`, { 'aria-hidden': 'true' }),
-      );
+    el.minis,
+    others.map((m) => {
+      const url = thumbUrl(posterPath(applied(m.id)) || '');
+      const mini = h('span.mini-frame');
+      if (url && url !== 'fail') mini.style.backgroundImage = `url("${url}")`;
+      return h('button.mini', { type: 'button', title: `Switch to display ${m.index + 1}`, onclick: () => switchDisplay(m.id) }, mini, `Display ${m.index + 1}`);
     }),
   );
+
+  // Frames of the other displays show a still of what is on them.
+  const posters = all
+    .filter((m) => m.id !== app.selectedMonitor)
+    .map((m) => posterPath(applied(m.id)))
+    .filter(Boolean)
+    .map((path) => app.snapshot.data.library.find((i) => i.path === path))
+    .filter((item) => item && !item.missing);
+  if (posters.length) ensureThumbnails(posters, updateThumb);
+  layoutWall();
+}
+
+/// Places every frame on the wall. Displays keep their real arrangement and
+/// relative size; one scale fits them all into the space left after their labels.
+/// Labels sit on one line under each row of frames and never overlap each other.
+/// The live preview is laid over the selected frame.
+function layoutWall() {
+  const pieces = [...el.pieces.querySelectorAll('.piece')];
+  const all = monitors();
+  const shown = pieces.map((piece) => all.find((m) => m.id === piece.dataset.monitor)).filter(Boolean);
+  const wallW = el.wall.clientWidth;
+  const wallH = el.wall.clientHeight;
+  if (!shown.length || shown.length !== pieces.length || wallW <= 0 || wallH <= 0) {
+    el.previewBox.hidden = true;
+    return;
+  }
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  const padX = 2 * rem;
+  const padTop = (el.minis.hidden ? 1.25 : 3.5) * rem;
+  const padBottom = 1.25 * rem;
+  const gap = 0.75 * rem; // half the space between neighbouring frames
+  const border = 0.5 * rem;
+  const labelGap = 1.6 * rem; // wall between a frame (and its ring) and the label
+
+  const labels = pieces.map((piece) => piece.querySelector('.label'));
+  for (const label of labels) label.style.transform = '';
+  // Labels have their own width, so their height does not depend on the frames.
+  const labelH = Math.max(...labels.map((label) => label.offsetHeight)) + labelGap;
+
+  const minX = Math.min(...shown.map((m) => m.bounds.x));
+  const minY = Math.min(...shown.map((m) => m.bounds.y));
+  const totalW = Math.max(...shown.map((m) => m.bounds.x + m.bounds.width)) - minX;
+  const totalH = Math.max(...shown.map((m) => m.bounds.y + m.bounds.height)) - minY;
+  // A display that sits below another needs room for the upper one's label.
+  const tier = (m) => shown.filter((o) => o !== m && o.bounds.y + o.bounds.height <= m.bounds.y + 8).length;
+  const tiers = Math.max(...shown.map(tier)) + 1;
+
+  // On a short wall with a single display (the Library is open in a small window),
+  // the label goes beside the frame instead of under it, so the frame keeps its size.
+  const beside = shown.length === 1 && wallH - padTop - padBottom - labelH < 9 * rem;
+  const besideW = beside ? labels[0].offsetWidth + labelGap : 0;
+
+  const availW = wallW - 2 * padX - besideW;
+  const availH = wallH - padTop - padBottom - (beside ? 0 : tiers * labelH);
+  const scale = Math.max(0.01, Math.min(availW / totalW, availH / totalH));
+  const offsetX = (wallW - besideW - totalW * scale) / 2;
+  const offsetY = padTop + Math.max(0, (availH - totalH * scale) / 2);
+
+  let selectedRect = null;
+  const placed = pieces.map((piece, index) => {
+    const m = shown[index];
+    const x = Math.round(offsetX + (m.bounds.x - minX) * scale + gap);
+    const y = Math.round(offsetY + (m.bounds.y - minY) * scale + tier(m) * labelH + gap);
+    const w = Math.round(Math.max(48, m.bounds.width * scale - 2 * gap));
+    const frameH = Math.round(Math.max(28, m.bounds.height * scale - 2 * gap));
+    piece.style.left = `${x}px`;
+    piece.style.top = `${y}px`;
+    piece.style.width = `${w}px`;
+    piece.querySelector('.frame').style.height = `${frameH}px`;
+    if (m.id === app.selectedMonitor) {
+      selectedRect = { x: x + border, y: y + border, w: w - 2 * border, h: frameH - 2 * border };
+    }
+    return { piece, label: labels[index], tier: tier(m), x, bottom: y + frameH };
+  });
+
+  // Per row of frames: put the labels on one line below the lowest frame, then
+  // nudge them sideways so they stay on the wall and clear of each other.
+  if (beside) {
+    const p = placed[0];
+    const frame = p.piece.querySelector('.frame');
+    const naturalTop = p.piece.offsetTop + p.label.offsetTop;
+    p.label.style.transform = `translate(${Math.round(frame.offsetWidth + labelGap)}px, ${Math.round(p.piece.offsetTop - naturalTop)}px)`;
+  }
+  for (let t = 0; t < tiers && !beside; t++) {
+    const row = placed.filter((p) => p.tier === t).sort((a, b) => a.x - b.x);
+    if (!row.length) continue;
+    const line = Math.max(...row.map((p) => p.bottom)) + labelGap;
+    const space = 0.75 * rem;
+    const xs = row.map((p) => p.x);
+    for (let i = 1; i < row.length; i++) xs[i] = Math.max(xs[i], xs[i - 1] + row[i - 1].label.offsetWidth + space);
+    let limit = wallW - padX / 2;
+    for (let i = row.length - 1; i >= 0; i--) {
+      xs[i] = Math.min(xs[i], limit - row[i].label.offsetWidth);
+      limit = xs[i] - space;
+    }
+    row.forEach((p, i) => {
+      const dx = Math.max(padX / 2, xs[i]) - p.x;
+      const naturalTop = p.piece.offsetTop + p.label.offsetTop;
+      p.label.style.transform = `translate(${Math.round(dx)}px, ${Math.round(line - naturalTop)}px)`;
+    });
+  }
+
+  el.previewBox.hidden = !selectedRect;
+  if (selectedRect) {
+    el.previewBox.style.left = `${selectedRect.x}px`;
+    el.previewBox.style.top = `${selectedRect.y}px`;
+    el.previewBox.style.width = `${selectedRect.w}px`;
+    el.previewBox.style.height = `${selectedRect.h}px`;
+  }
+  if (app.cropMode) drawCrop();
 }
 
 async function switchDisplay(id) {
@@ -408,22 +651,6 @@ async function switchDisplay(id) {
 
 // ---- preview -------------------------------------------------------------------
 
-function sizePreview() {
-  const monitor = selectedMonitor();
-  const aspect = monitor ? monitor.bounds.width / monitor.bounds.height : 16 / 9;
-  const availW = el.previewWrap.clientWidth;
-  const availH = el.previewWrap.clientHeight;
-  if (availW <= 0 || availH <= 0) return;
-  let w = availW;
-  let height = w / aspect;
-  if (height > availH) {
-    height = availH;
-    w = height * aspect;
-  }
-  el.previewBox.style.width = `${Math.floor(w)}px`;
-  el.previewBox.style.height = `${Math.floor(height)}px`;
-  if (app.cropMode) drawCrop();
-}
 
 function previewAssignment() {
   const d = app.draft;
@@ -434,24 +661,18 @@ function previewAssignment() {
 }
 
 function renderPreview() {
-  const monitor = selectedMonitor();
   const d = app.draft;
   renderer.setAssignment(previewAssignment());
   renderer.setPaused(document.hidden);
   const empty = !hasMedia(d);
   el.previewEmpty.hidden = !empty;
   if (empty) {
-    clear(
-      el.previewEmpty,
-      icon(monitor ? 'image' : 'display', 'big'),
-      h('div.empty-title', monitor ? 'No wallpaper assigned' : 'No display selected'),
-      h('div.muted', monitor ? 'Pick one from the library.' : 'Connect a display to get started.'),
-    );
+    clear(el.previewEmpty, icon('image', 'big'), h('div', 'Pick a wallpaper from the Library below.'));
   }
   const slides = d?.slideshowItems?.length || 0;
   el.previewNote.hidden = !slides;
   if (slides) clear(el.previewNote, icon('slides'), `Slideshow · ${slides} image${slides === 1 ? '' : 's'}`);
-  sizePreview();
+  el.previewBox.classList.toggle('cropping', app.cropMode);
 }
 
 // ---- crop tool -----------------------------------------------------------------
@@ -471,8 +692,7 @@ function canCrop() {
 function enterCrop() {
   if (!canCrop()) return;
   app.cropMode = true;
-  renderPreview();
-  renderAdjust();
+  renderConfig();
   // The source size is known once the preview layer has loaded.
   const start = performance.now();
   const wait = () => {
@@ -500,13 +720,16 @@ function exitCrop() {
   if (!app.cropMode) return;
   app.cropMode = false;
   el.cropLayer.hidden = true;
-  el.cropBar.hidden = true;
+  el.previewBox.classList.remove('cropping');
   cropGeometry = null;
 }
 
+/// Crop mode swaps the selected label's actions for the crop actions.
 function renderCropBar() {
-  el.cropBar.hidden = !app.cropMode;
-  if (!app.cropMode) return;
+  renderActions();
+}
+
+function cropActions() {
   const resetCrop = () => {
     if (!cropGeometry) return;
     app.draft.cropRect = centeredCrop(cropGeometry.k);
@@ -518,13 +741,12 @@ function renderCropBar() {
     exitCrop();
     renderConfig();
   };
-  clear(
-    el.cropBar,
-    h('span.muted.grow.small', 'Drag to move · corners resize · shape matches this display'),
+  return [
+    h('button.btn.primary', { onclick: () => { exitCrop(); renderConfig(); } }, icon('check'), 'Done'),
     h('button.btn', { onclick: resetCrop }, 'Reset'),
     h('button.btn', { onclick: removeCrop }, 'Remove Crop'),
-    h('button.btn.primary', { onclick: () => { exitCrop(); renderConfig(); } }, icon('check'), 'Done'),
-  );
+    h('div.label-hint', 'Drag to move, corners to resize. The shape matches this display.'),
+  ];
 }
 
 function drawCrop() {
@@ -709,8 +931,6 @@ function renderAdjust() {
         'Display',
         h('div.field', h('label', 'Scaling'), segmented([['fit', 'Fit'], ['fill', 'Fill'], ['stretch', 'Stretch']], d.scaling, (v) => { d.scaling = v; renderAdjust(); draftChanged(); })),
         h('div.small.muted', SCALING_HELP[d.scaling]),
-        h('button.btn.block', { disabled: !canCrop(), onclick: () => (app.cropMode ? (exitCrop(), renderConfig()) : enterCrop()) }, icon('crop'),
-          app.cropMode ? 'Finish Cropping' : isFullCrop(d.cropRect) ? 'Crop…' : 'Edit Crop…'),
       ),
     );
   }
@@ -786,6 +1006,7 @@ function renderAdjust() {
   );
 
   const scroll = el.adjust.scrollTop;
+  sections.unshift(h('div.sheet-head', h('h2.title', 'Adjust'), h('button.icon-btn', { title: 'Close Adjust', onclick: toggleAdjust }, icon('close'))));
   clear(el.adjust, sections);
   el.adjust.scrollTop = scroll;
 }
@@ -799,8 +1020,8 @@ async function setKeepOnStartup(value) {
     await call('apply_assignment', { assignment: { ...current, keepOnStartup: value } });
   }
   renderAdjust();
+  renderWall();
   renderActions();
-  renderDisplays();
 }
 
 /// Called after any staged edit: refresh the preview and the Apply button only.
@@ -811,39 +1032,27 @@ function draftChanged() {
 
 // ---- action bar ----------------------------------------------------------------
 
-let applying = false;
-
+/// Redraws the selected display's label (its state line and its actions) after
+/// anything that changes what is staged. Re-lays the wall only if the label grew
+/// or shrank, so dragging a slider never moves the frame.
 function renderActions() {
-  const d = app.draft;
-  const live = applied();
+  const monitor = selectedMonitor();
+  const piece = el.pieces.querySelector('.piece.selected');
+  if (!piece || !monitor) return;
   const dirty = isDirty();
-  const media = hasMedia(d);
-  // One primary action at most. When there is nothing to apply the slot states
-  // where things stand instead of showing a dead button.
-  let lead;
-  if (media && dirty) {
-    lead = h('button.btn.primary.apply', { disabled: applying, onclick: applyDraft, title: 'Apply to Wallpaper (Ctrl+Enter)' },
-      applying ? h('span.spinner') : icon('check'), applying ? 'Applying…' : 'Apply to Wallpaper');
-  } else if (media) {
-    lead = h('div.apply-state.ok', { role: 'status' }, icon('check'), 'Up to date');
-  } else {
-    lead = h('div.apply-state', { role: 'status' }, 'No wallpaper staged');
-  }
-  clear(
-    el.actions,
-    lead,
-    dirty && live ? h('button.btn.ghost', { onclick: () => { loadDraft(); exitCrop(); renderAll(); }, title: 'Go back to what is on the desktop' }, 'Revert') : null,
-    media ? h('button.btn.ghost', { onclick: resetAdjustments, title: 'Reset crop, effects and playback to defaults' }, 'Reset Adjustments') : null,
-    h('div.grow'),
-    live ? h('button.btn.ghost.danger', { onclick: clearDisplay, title: 'Remove the wallpaper from this display' }, icon('trash'), 'Clear') : null,
-    h('button.btn', { 'aria-pressed': String(app.adjustOpen), 'aria-expanded': String(app.adjustOpen), onclick: toggleAdjust }, icon('sliders'), 'Adjust'),
-  );
+  piece.classList.toggle('staged', dirty);
+  const old = piece.querySelector('.label');
+  const before = old?.offsetHeight || 0;
+  const next = renderLabel(monitor, app.draft, dirty, true);
+  if (old) old.replaceWith(next);
+  else piece.append(next);
+  if (Math.abs(next.offsetHeight - before) > 1) layoutWall();
 }
 
 function toggleAdjust() {
   app.adjustOpen = !app.adjustOpen;
-  localStorage.setItem('lumina.adjustOpen', app.adjustOpen ? '1' : '0');
   renderAdjust();
+  renderWall();
   renderActions();
 }
 
@@ -884,7 +1093,7 @@ async function clearDisplay() {
 // ---- wiring --------------------------------------------------------------------
 
 function renderConfig() {
-  renderDisplays();
+  renderWall();
   renderPreview();
   renderCropBar();
   renderAdjust();
@@ -931,7 +1140,7 @@ async function start() {
   app.snapshot = await invoke('get_state');
   reconcileSelection();
   renderAll();
-  mountMusic(el.music);
+  mountMusic(el.music, onMusicSummary);
 
   await tauriEvent.listen('state', (e) => onSnapshot(e.payload));
   await tauriEvent.listen('status', (e) => {
@@ -939,7 +1148,8 @@ async function start() {
     app.snapshot.status = e.payload;
     renderTop();
     renderBanners();
-    renderDisplays();
+    renderWall();
+    renderActions();
   });
   await tauriEvent.listen('tauri://drag-drop', async (e) => {
     const paths = e.payload?.paths || [];
@@ -948,11 +1158,18 @@ async function start() {
 
   document.addEventListener('visibilitychange', () => renderer.setPaused(document.hidden));
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && app.cropMode && !document.querySelector('.scrim')) {
-      exitCrop();
-      renderConfig();
+    if (e.key === 'Escape' && !document.querySelector('.scrim')) {
+      if (!el.music.hidden) toggleMusic(false);
+      else if (app.cropMode) {
+        exitCrop();
+        renderConfig();
+      } else if (app.adjustOpen) toggleAdjust();
     }
     if (e.key === 'Enter' && e.ctrlKey && isDirty() && !document.querySelector('.scrim')) applyDraft();
+  });
+  // Clicking anywhere else closes the music popover.
+  document.addEventListener('mousedown', (e) => {
+    if (!el.music.hidden && !el.music.contains(e.target) && !el.musicChip.contains(e.target)) toggleMusic(false);
   });
   window.addEventListener('contextmenu', (e) => {
     if (!e.target.closest('input')) e.preventDefault();

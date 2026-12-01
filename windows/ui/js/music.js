@@ -1,4 +1,4 @@
-// Studio's music bar: a remote control for the music widget, which owns playback.
+// Studio's music popover: a remote control for the music widget, which owns playback.
 
 import { app } from './state.js';
 import {
@@ -6,6 +6,7 @@ import {
 } from './ui.js';
 
 let host;
+let onSummary = () => {};
 let queueOpen = false;
 let widgetStarted = false;
 let seeking = false;
@@ -102,6 +103,7 @@ function render() {
   const m = music();
   const status = app.music;
   const current = status.path || m.current;
+  onSummary({ title: current ? baseName(current) : null, playing: !!status.playing });
   el.title.textContent = current ? baseName(current) : 'No track selected';
   el.sub.textContent = status.error || (m.tracks.length ? `${m.tracks.length} track${m.tracks.length === 1 ? '' : 's'} in queue` : 'Ambient audio');
   el.sub.classList.toggle('m-error', !!status.error);
@@ -175,8 +177,11 @@ function renderQueue() {
   );
 }
 
-export async function mountMusic(target) {
+/// Builds the music controls inside `target` (Studio's music popover).
+/// `summary({ title, playing })` is called whenever the header chip should change.
+export async function mountMusic(target, summary) {
   host = target;
+  if (summary) onSummary = summary;
   build();
   await tauriEvent.listen('music:status', (e) => {
     app.music = { ...app.music, ...e.payload };

@@ -289,6 +289,9 @@ export const ACCENTS = [
   ['teal', 'Teal', '#33B3B8'],
 ];
 
+/// Gold reads as a picture light on the gallery wall, so it is the default.
+export const DEFAULT_ACCENT = 'yellow';
+
 export const UI_SCALES = [
   ['compact', 'Compact', 0.92, 'Smaller icons and tighter spacing'],
   ['standard', 'Standard', 1.0, 'Balanced default layout'],
@@ -306,11 +309,12 @@ export function applyAppearance(ui = {}) {
   const root = document.documentElement;
   const theme = ui.theme === 'light' || ui.theme === 'dark' ? ui.theme : systemDark.matches ? 'dark' : 'light';
   root.dataset.theme = theme;
-  const accent = ACCENTS.find(([key]) => key === ui.accent) || ACCENTS[1];
+  const accent = ACCENTS.find(([key]) => key === ui.accent) || ACCENTS.find(([key]) => key === DEFAULT_ACCENT);
   const { fill, ink } = accentPair(accent[2]);
   root.style.setProperty('--accent', accent[2]);
   root.style.setProperty('--accent-fill', fill);
   root.style.setProperty('--accent-ink', ink);
+  root.style.setProperty('--accent-on-label', accentOnLabel(accent[2]));
   const scale = UI_SCALES.find(([key]) => key === ui.scale) || UI_SCALES[1];
   root.style.setProperty('--scale', String(scale[2]));
 }
@@ -345,6 +349,16 @@ export function accentPair(hex) {
   const deeper = darken(hex, 0.8);
   if (contrast(white, deeper) >= 4.5) return { fill: deeper, ink: white };
   return { fill: hex, ink: dark };
+}
+
+/// The accent as text on a bone wall label (or as a ring on the daylight wall):
+/// darkened until it reaches 4.5:1 against the darkest light surface it sits on.
+export function accentOnLabel(hex, label = '#dde4de') {
+  let colour = hex;
+  for (let factor = 0.95; contrast(colour, label) < 4.5 && factor > 0.2; factor -= 0.05) {
+    colour = darken(hex, factor);
+  }
+  return colour;
 }
 
 /// Numeric dotted version compare. Returns true only when `a` is strictly newer
