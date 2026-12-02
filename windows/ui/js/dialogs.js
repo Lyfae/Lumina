@@ -5,7 +5,7 @@ import {
   ACCENTS, DEFAULT_ACCENT, UI_SCALES, applyAppearance, call, clear, fileName, h, icon, invoke, isNewerVersion,
   openModal, range, segmented, toast, toggle,
 } from './ui.js';
-import { ensureThumbnails, thumbUrl } from './thumbs.js';
+import { ensureThumbnails, offThumbnails, thumbUrl } from './thumbs.js';
 
 const CHANGELOG = [
   ['Windows preview', [
@@ -216,7 +216,18 @@ export function openSlideshow(onDone) {
   };
   const body = h('div.col', { style: { gap: '1rem' } });
   const footer = h('div.row', { style: { width: '100%' } });
-  const dialog = openModal({ title: `Slideshow · Display ${monitor.index + 1}`, width: '38rem', body, footer });
+  let open = true;
+  const dialog = openModal({
+    title: `Slideshow · Display ${monitor.index + 1}`,
+    width: '38rem',
+    body,
+    footer,
+    // The dialog listens for thumbnails only while it exists.
+    onClose: () => {
+      open = false;
+      offThumbnails(onThumb);
+    },
+  });
 
   const libraryImages = () => app.snapshot.data.library.filter((i) => i.mediaType === 'image' && !i.missing);
   const has = (path) => work.items.some((p) => p.toLowerCase() === path.toLowerCase());
@@ -270,7 +281,7 @@ export function openSlideshow(onDone) {
     toast(work.items.length ? 'Slideshow is playing' : 'Slideshow cleared');
   };
 
-  const onThumb = () => render();
+  const onThumb = () => open && render();
 
   function render() {
     const images = libraryImages();

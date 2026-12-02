@@ -81,6 +81,7 @@ fn pick(
 
 #[tauri::command]
 pub fn get_state(app: AppHandle, core: CoreState) -> Snapshot {
+    store::trace("command get_state");
     core.snapshot(&app)
 }
 
@@ -90,6 +91,7 @@ pub async fn pick_media(
     window: WebviewWindow,
     core: CoreState<'_>,
 ) -> Result<AddResult, String> {
+    store::trace("command pick_media");
     require_ui(&window)?;
     let extensions: Vec<&str> = VIDEO_EXTENSIONS
         .iter()
@@ -109,6 +111,7 @@ pub fn add_media(
     core: CoreState,
     paths: Vec<String>,
 ) -> Result<AddResult, String> {
+    store::trace("command add_media");
     require_ui(&window)?;
     if paths.len() > 500 {
         return Err("Too many files at once".into());
@@ -123,6 +126,7 @@ pub fn remove_media(
     core: CoreState,
     path: String,
 ) -> Result<(), String> {
+    store::trace("command remove_media");
     require_ui(&window)?;
     let mut touched: Vec<String> = Vec::new();
     {
@@ -159,6 +163,7 @@ pub fn set_favorite(
     path: String,
     favorite: bool,
 ) -> Result<(), String> {
+    store::trace("command set_favorite");
     require_ui(&window)?;
     {
         let mut data = core.data();
@@ -178,6 +183,7 @@ pub async fn pick_slideshow_images(
     window: WebviewWindow,
     core: CoreState<'_>,
 ) -> Result<Vec<String>, String> {
+    store::trace("command pick_slideshow_images");
     require_ui(&window)?;
     let paths = pick(&app, &window, "Add images to slideshow", "Images", IMAGE_EXTENSIONS);
     Ok(add(&app, &core, paths).added)
@@ -215,6 +221,7 @@ pub fn apply_assignment(
     core: CoreState,
     mut assignment: Assignment,
 ) -> Result<(), String> {
+    store::trace("command apply_assignment");
     require_ui(&window)?;
     assignment.sanitize();
     validate_assignment(&core, &assignment)?;
@@ -235,6 +242,7 @@ pub fn clear_monitor(
     core: CoreState,
     monitor_id: String,
 ) -> Result<(), String> {
+    store::trace("command clear_monitor");
     require_ui(&window)?;
     core.data().assignments.remove(&monitor_id);
     core.rt().health.remove(&monitor_id);
@@ -251,6 +259,7 @@ pub fn set_settings(
     core: CoreState,
     settings: Settings,
 ) -> Result<(), String> {
+    store::trace("command set_settings");
     require_ui(&window)?;
     let ui_size = serde_json::to_vec(&settings.ui).map(|v| v.len()).unwrap_or(usize::MAX);
     if ui_size > MAX_UI_PREFS_BYTES || settings.last_shown_changelog_version.len() > 32 {
@@ -280,6 +289,7 @@ pub fn set_user_paused(
     core: CoreState,
     paused: bool,
 ) -> Result<(), String> {
+    store::trace("command set_user_paused");
     require_ui(&window)?;
     crate::set_user_paused(&app, &core, paused);
     Ok(())
@@ -288,6 +298,7 @@ pub fn set_user_paused(
 /// Restarts every display from the beginning at the same instant.
 #[tauri::command]
 pub fn restart_in_sync(app: AppHandle, window: WebviewWindow, core: CoreState) -> Result<(), String> {
+    store::trace("command restart_in_sync");
     require_ui(&window)?;
     // A short lead so every surface receives the message before the start time.
     core.rt().sync_epoch_ms = core::now_ms() + 150;
@@ -307,6 +318,7 @@ pub fn set_autostart(
     core: CoreState,
     enabled: bool,
 ) -> Result<(), String> {
+    store::trace("command set_autostart");
     require_ui(&window)?;
     crate::autostart::set_enabled(enabled)?;
     core.emit_state(&app);
@@ -342,6 +354,7 @@ fn thumb_file(core: &Core, path: &str) -> Option<PathBuf> {
 /// generated (or the file is missing).
 #[tauri::command]
 pub fn thumbnails(core: CoreState, paths: Vec<String>) -> HashMap<String, Option<String>> {
+    store::trace("command thumbnails");
     paths
         .into_iter()
         .take(2000)
@@ -364,6 +377,7 @@ pub fn save_thumbnail(
     path: String,
     bytes: Vec<u8>,
 ) -> Result<String, String> {
+    store::trace("command save_thumbnail");
     require_ui(&window)?;
     if !core.is_authorized(&path) {
         return Err("unknown media file".into());
@@ -386,6 +400,7 @@ pub async fn pick_music(
     window: WebviewWindow,
     core: CoreState<'_>,
 ) -> Result<Vec<String>, String> {
+    store::trace("command pick_music");
     require_ui(&window)?;
     let paths = pick(&app, &window, "Add music", "Audio", AUDIO_EXTENSIONS);
     let mut added = Vec::new();
@@ -417,6 +432,7 @@ pub fn set_music(
     core: CoreState,
     mut music: Music,
 ) -> Result<(), String> {
+    store::trace("command set_music");
     require_ui(&window)?;
     if music.tracks.iter().any(|t| !core.is_authorized(t) || !is_audio_path(Path::new(t))) {
         return Err("Unknown track in playlist".into());
@@ -432,6 +448,7 @@ pub fn set_music(
 /// without it the widget keeps whatever visibility it has.
 #[tauri::command]
 pub fn show_widget(app: AppHandle, window: WebviewWindow, show: bool) -> Result<(), String> {
+    store::trace("command show_widget");
     require_ui(&window)?;
     core::on_main_later(&app, move |app| crate::ensure_widget(app, show));
     Ok(())
@@ -440,6 +457,7 @@ pub fn show_widget(app: AppHandle, window: WebviewWindow, show: bool) -> Result<
 /// Hides the widget. Playback continues.
 #[tauri::command]
 pub fn hide_widget(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    store::trace("command hide_widget");
     require_ui(&window)?;
     if let Some(widget) = tauri::Manager::get_webview_window(&app, WIDGET_LABEL) {
         let _ = widget.hide();
@@ -449,6 +467,7 @@ pub fn hide_widget(app: AppHandle, window: WebviewWindow) -> Result<(), String> 
 
 #[tauri::command]
 pub fn open_studio(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    store::trace("command open_studio");
     require_ui(&window)?;
     core::on_main_later(&app, crate::open_studio);
     Ok(())
@@ -458,6 +477,7 @@ pub fn open_studio(app: AppHandle, window: WebviewWindow) -> Result<(), String> 
 
 #[tauri::command]
 pub fn wallpaper_hello(window: WebviewWindow, core: CoreState) -> Result<Option<WallState>, String> {
+    store::trace("command wallpaper_hello");
     require_wall(&window)?;
     Ok(core.wall_state(window.label()))
 }
@@ -470,6 +490,7 @@ pub fn wallpaper_report(
     core: CoreState,
     problem: Option<String>,
 ) -> Result<(), String> {
+    store::trace("command wallpaper_report");
     require_wall(&window)?;
     let monitor = {
         let rt = core.rt();
@@ -500,6 +521,7 @@ pub fn wallpaper_report(
 /// never a URL.
 #[tauri::command]
 pub fn open_external(window: WebviewWindow, target: String) -> Result<(), String> {
+    store::trace("command open_external");
     require_ui(&window)?;
     let url = match target.as_str() {
         "releases" => windows::core::w!("https://github.com/Lyfae/Lumina/releases/latest"),
@@ -521,6 +543,7 @@ pub fn open_external(window: WebviewWindow, target: String) -> Result<(), String
 
 #[tauri::command]
 pub fn quit(app: AppHandle, window: WebviewWindow) -> Result<(), String> {
+    store::trace("command quit");
     require_ui(&window)?;
     app.exit(0);
     Ok(())

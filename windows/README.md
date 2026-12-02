@@ -130,6 +130,7 @@ End-to-end, against a running debug build with a throwaway profile:
 python checks/make_media.py C:\temp\lumina-media      # needs opencv-python, pillow
 $env:LUMINA_DATA_DIR = 'C:\temp\lumina-profile'; cargo run
 node checks/e2e.mjs C:\temp\lumina-media              # 31 checks, in another terminal
+node checks/ui-flows.mjs                              # 39 checks driven through the UI itself
 # $env:LUMINA_TEST_DISPLAYS = '2' keeps the test wallpapers on display 2 only
 ```
 

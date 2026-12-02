@@ -415,8 +415,10 @@ function renderLabel(monitor, a, staged, selected = false) {
     const playback = app.snapshot.status.playback[monitor.id];
     // A surface that reported a problem is not "on view", whatever the policy says.
     const problem = app.snapshot.status.health?.[monitor.id];
+    // A still image has nothing to pause: it is on view whenever it is applied.
+    const moving = live.slideshowItems.length > 0 || live.mediaType !== 'image';
     if (problem) state = h('div.label-state.paused', 'Not playing', h('span.detail', ` · ${problem}`));
-    else if (playback?.paused) state = h('div.label-state.paused', playbackText(playback));
+    else if (playback?.paused && moving) state = h('div.label-state.paused', playbackText(playback));
     else state = h('div.label-state.on', 'On view');
   }
   return h(
@@ -460,14 +462,17 @@ function labelActions() {
     lead,
     media ? h('button.btn', { 'aria-pressed': String(app.adjustOpen), 'aria-expanded': String(app.adjustOpen), onclick: toggleAdjust }, icon('sliders'), 'Adjust') : null,
     canCrop() ? h('button.btn', { onclick: enterCrop }, icon('crop'), isFullCrop(d.cropRect) ? 'Crop' : 'Edit Crop') : null,
-    h('button.btn', {
-      'aria-haspopup': 'menu',
-      title: 'More actions for this display',
-      onclick: (e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        openMenu(rect.left, rect.bottom + 4, more);
-      },
-    }, 'More'),
+    // A menu with a single entry is just a button.
+    more.length === 1
+      ? h('button.btn', { onclick: more[0].action }, icon('slides'), more[0].label)
+      : h('button.btn', {
+          'aria-haspopup': 'menu',
+          title: 'More actions for this display',
+          onclick: (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            openMenu(rect.left, rect.bottom + 4, more);
+          },
+        }, 'More'),
   ];
 }
 

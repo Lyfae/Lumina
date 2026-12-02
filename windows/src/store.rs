@@ -25,6 +25,14 @@ pub fn log(message: &str) {
     eprintln!("[lumina] {message}");
 }
 
+/// Verbose tracing of surface and event activity, on when LUMINA_TRACE is set.
+pub fn trace(message: &str) {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if *ON.get_or_init(|| std::env::var_os("LUMINA_TRACE").is_some()) {
+        eprintln!("[trace {:>8}] {message}", now_secs() % 100_000);
+    }
+}
+
 fn backup_path(path: &Path) -> PathBuf {
     path.with_extension("json.bak")
 }

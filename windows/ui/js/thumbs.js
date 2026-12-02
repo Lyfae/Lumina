@@ -15,7 +15,17 @@ const queue = [];
 const queued = new Set();
 let working = false;
 const listeners = new Set();
-const notify = (path) => listeners.forEach((fn) => fn(path));
+// Iterate over a copy: a listener may subscribe or unsubscribe while being called,
+// and changing a Set during forEach can revisit entries without end.
+const notify = (path) => {
+  for (const fn of [...listeners]) fn(path);
+};
+
+/// Stops calling `onReady`. Anything that subscribes for a limited time (a dialog)
+/// must call this when it goes away.
+export function offThumbnails(onReady) {
+  listeners.delete(onReady);
+}
 
 export function thumbUrl(path) {
   return known.get(path) || null;
@@ -24,10 +34,7 @@ export function thumbUrl(path) {
 /// Resolves cached thumbnails for `items` and queues generation for the rest.
 /// `onReady(path)` is called whenever one becomes available (or fails).
 export async function ensureThumbnails(items, onReady) {
-  // Keep only the newest few listeners: the grid and at most one open dialog.
-  listeners.delete(onReady);
   listeners.add(onReady);
-  while (listeners.size > 2) listeners.delete(listeners.values().next().value);
   const unknown = items.filter((i) => !known.has(i.path) && !queued.has(i.path));
   if (!unknown.length) return;
   let cached = {};

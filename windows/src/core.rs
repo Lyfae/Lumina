@@ -226,6 +226,7 @@ impl Core {
     // ---- change fan-out ----------------------------------------------------
 
     pub fn emit_state(&self, app: &AppHandle) {
+        store::trace("emit_state");
         let _ = app.emit_to(STUDIO_LABEL, "state", self.snapshot(app));
         let _ = app.emit_to(WIDGET_LABEL, "music", self.data().music.clone());
     }
@@ -290,6 +291,7 @@ impl Core {
         }
         loop {
             self.resync.store(false, Ordering::SeqCst);
+            store::trace("sync_walls pass");
             self.sync_walls_once(app);
             if !self.resync.load(Ordering::SeqCst) {
                 break;
@@ -400,6 +402,7 @@ impl Core {
             rt.generation
         };
         let label = format!("wall-{generation}");
+        store::trace(&format!("create surface {label} for {}", monitor.name));
         let window = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("wallpaper.html".into()))
             .title("Lumina Wallpaper")
             .decorations(false)
@@ -464,15 +467,18 @@ impl Core {
     pub fn handle_system_event(&self, app: &AppHandle, event: SysEvent) {
         match event {
             SysEvent::State(state) => {
+                store::trace(&format!("system state: covered={:?} locked={} display_off={}", state.covered.keys().count(), state.locked, state.display_off));
                 self.rt().system = state;
                 self.refresh_playback(app);
             }
             SysEvent::Displays(monitors) => {
+                store::trace(&format!("displays changed: {}", monitors.len()));
                 self.rt().monitors = monitors;
                 schedule_sync(app);
                 let _ = app.emit_to(STUDIO_LABEL, "state", self.snapshot(app));
             }
             SysEvent::ShellRestarted => {
+                store::trace("shell restarted");
                 // The host is gone; forget it so the next sync looks it up again.
                 self.rt().host = None;
                 schedule_sync(app);
@@ -492,6 +498,7 @@ impl Core {
                         rt.host = None;
                     }
                     drop(rt);
+                    store::trace("tick: surfaces need repair");
                     schedule_sync(app);
                 }
             }
@@ -549,6 +556,7 @@ impl Core {
 /// another webview's handler deadlocks, so the sync must always arrive as a fresh
 /// event-loop task.
 pub fn schedule_sync(app: &AppHandle) {
+    store::trace("schedule_sync");
     on_main_later(app, |handle| {
         let core = handle.state::<Arc<Core>>();
         core.sync_walls(handle);
