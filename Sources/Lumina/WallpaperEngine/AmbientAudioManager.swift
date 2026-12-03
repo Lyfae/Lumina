@@ -84,20 +84,11 @@ final class AmbientAudioManager: NSObject, ObservableObject {
     private let favoritesKey     = "Lumina.AmbientAudio.Favorites"
     /// Paths visited while shuffling — powers Previous.
     private var shuffleHistory: [String] = []
-    /// Saved tracks whose files were not reachable at launch (for example an external
-    /// drive that is not mounted). They are not shown, but they are written back on every
-    /// save so they return once the drive does.
-    private var offlineTrackPaths: [String] = []
 
     private override init() {
         super.init()
-        // A saved volume of 0 (muted) is a real choice. Only fall back to the default
-        // when nothing has ever been saved.
-        if UserDefaults.standard.object(forKey: volumeKey) == nil {
-            volume = 0.5
-        } else {
-            volume = UserDefaults.standard.double(forKey: volumeKey).clamped(to: 0...1)
-        }
+        let savedVolume = UserDefaults.standard.double(forKey: volumeKey).clamped(to: 0...1)
+        volume = savedVolume == 0 ? 0.5 : savedVolume
         loops = UserDefaults.standard.object(forKey: loopsKey) as? Bool ?? true
         shuffle = UserDefaults.standard.object(forKey: shuffleKey) as? Bool ?? false
         showWidgetWhenMinimized = UserDefaults.standard.object(forKey: widgetKey) as? Bool ?? true
@@ -152,16 +143,11 @@ final class AmbientAudioManager: NSObject, ObservableObject {
         let paths = UserDefaults.standard.stringArray(forKey: libraryKey) ?? []
         // Read durations from the cache — instant, no AVAudioPlayer construction on launch.
         let cached = UserDefaults.standard.dictionary(forKey: durationCacheKey) as? [String: Double] ?? [:]
-        var offline: [String] = []
         library = paths.compactMap { path in
             let url = URL(fileURLWithPath: path)
-            guard FileManager.default.fileExists(atPath: url.path) else {
-                offline.append(path)
-                return nil
-            }
+            guard FileManager.default.fileExists(atPath: url.path) else { return nil }
             return AudioTrack(id: path, url: url, duration: cached[path] ?? 0)
         }
-        offlineTrackPaths = offline
         // Fill in any durations we don't have cached, off the main thread.
         refreshMissingDurations()
         refreshLibraryMetadata()
@@ -195,9 +181,7 @@ final class AmbientAudioManager: NSObject, ObservableObject {
     }
 
     private func saveLibrary() {
-        let present = library.map { $0.id }
-        let stillOffline = offlineTrackPaths.filter { !present.contains($0) }
-        UserDefaults.standard.set(present + stillOffline, forKey: libraryKey)
+        UserDefaults.standard.set(library.map { $0.id }, forKey: libraryKey)
     }
 
     /// Persists a path→duration map so subsequent launches read durations instantly.
@@ -401,13 +385,6 @@ final class AmbientAudioManager: NSObject, ObservableObject {
             p.isMeteringEnabled = false
             p.delegate = self   // drives loop-restart / auto-advance when the track ends
             p.prepareToPlay()
-            // The outgoing player is replaced by one that is not playing yet, so the
-            // published state must say so. Leaving `isPlaying` true made callers that
-            // do `if !isPlaying { play() }` skip starting the new track: silence, with
-            // the UI still showing "playing".
-            player?.stop()
-            isPlaying = false
-            stopMetering(decay: true)
             player = p
             trackURL = url
             trackName = url.lastPathComponent
@@ -438,8 +415,6 @@ final class AmbientAudioManager: NSObject, ObservableObject {
         clearTrack()
         library.removeAll()
         artworkByID.removeAll()
-        // "Clear All" means all, including tracks that are currently unreachable.
-        offlineTrackPaths.removeAll()
         saveLibrary()
     }
 

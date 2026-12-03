@@ -336,27 +336,19 @@ final class SlideshowEngine {
         let endPan: CGPoint
     }
 
-    /// Invariant for every variant, at both ends: |pan| <= scale - 1 on each axis.
-    ///
-    /// The slide is scaled about its centre and then moved by `pan * size * 0.5`
-    /// (see `makeTransform`). Scaling by `s` adds `(s - 1) / 2` of the size as overhang
-    /// on each side, so the move must not exceed that or an edge of the display is
-    /// uncovered. The earlier values started at scale 1.0 with a non-zero pan, which
-    /// showed a black strip for the first part of each slide. Pan and scale are both
-    /// interpolated linearly, so holding at the two ends holds in between.
     private func kenBurnsVariant(for slideIndex: Int) -> KenBurnsVariant {
         switch slideIndex % 4 {
         case 0:
-            return KenBurnsVariant(startScale: 1.06, endScale: 1.12,
+            return KenBurnsVariant(startScale: 1.0, endScale: 1.12,
                                    startPan: CGPoint(x: -0.05, y: 0), endPan: CGPoint(x: 0.05, y: 0))
         case 1:
-            return KenBurnsVariant(startScale: 1.05, endScale: 1.10,
+            return KenBurnsVariant(startScale: 1.0, endScale: 1.10,
                                    startPan: CGPoint(x: 0, y: -0.04), endPan: CGPoint(x: 0, y: 0.04))
         case 2:
-            return KenBurnsVariant(startScale: 1.06, endScale: 1.11,
+            return KenBurnsVariant(startScale: 1.0, endScale: 1.11,
                                    startPan: CGPoint(x: 0.05, y: 0.02), endPan: CGPoint(x: -0.05, y: -0.02))
         default:
-            return KenBurnsVariant(startScale: 1.10, endScale: 1.04,
+            return KenBurnsVariant(startScale: 1.10, endScale: 1.0,
                                    startPan: CGPoint(x: 0.03, y: -0.02), endPan: CGPoint(x: -0.03, y: 0.02))
         }
     }

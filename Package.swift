@@ -2,19 +2,10 @@
 // The swift-tools-version declares the minimum version of Swift required to build this package.
 
 import PackageDescription
-import Foundation
 
 // Lumina - Native, ultra-low-power macOS live wallpaper engine
 // Targeting latest macOS (Tahoe / 2026 release) for clean modern APIs and maximum efficiency.
 // We can relax the deployment target later if broader compatibility is requested.
-
-// The tests live in Tests/, which is kept out of the public repo (see .gitignore).
-// Declaring the test target unconditionally made a fresh clone fail at manifest load,
-// because the target's path does not exist there. Declare it only when it is present.
-let packageRoot = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
-let hasTests = FileManager.default.fileExists(
-    atPath: packageRoot.appendingPathComponent("Tests/LuminaTests").path
-)
 
 let package = Package(
     name: "Lumina",
@@ -64,8 +55,11 @@ let package = Package(
                 .unsafeFlags(["-Xlinker", "-dead_strip"], .when(configuration: .release))
             ]
         ),
-    ] + (hasTests
-        ? [Target.testTarget(name: "LuminaTests", dependencies: ["Lumina"], path: "Tests/LuminaTests")]
-        : []),
+        .testTarget(
+            name: "LuminaTests",
+            dependencies: ["Lumina"],
+            path: "Tests/LuminaTests"
+        ),
+    ],
     swiftLanguageModes: [.v6]
 )

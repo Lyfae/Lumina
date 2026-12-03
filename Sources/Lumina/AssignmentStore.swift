@@ -19,14 +19,6 @@ final class AssignmentStore: ObservableObject {
     private let libraryKey     = "Lumina.LibraryItems.v1"
     private let preferenceKey  = "Lumina.PersistAssignments"
 
-    /// Saved entries whose media was not reachable at launch (for example an external
-    /// drive that is not mounted). They stay out of `assignments`, so nothing tries to
-    /// play or list them, but they are merged back into every save. Without this, the
-    /// first save after such a launch rewrote the whole bucket without them and the
-    /// wallpapers on that drive were lost for good.
-    private var offlinePinned: [String: MonitorAssignment] = [:]
-    private var offlineLibrary: [String: MonitorAssignment] = [:]
-
     init() {
         loadPersistencePreference()
         // Load any pinned (keepOnStartup) per-monitor assignments.
@@ -54,9 +46,6 @@ final class AssignmentStore: ObservableObject {
 
     func updateAssignment(_ assignment: MonitorAssignment) {
         assignments[assignment.monitorIdentifier] = assignment
-        // A new value for this key replaces whatever was parked offline under it.
-        offlinePinned.removeValue(forKey: assignment.monitorIdentifier)
-        offlineLibrary.removeValue(forKey: assignment.monitorIdentifier)
 
         if assignment.monitorIdentifier.hasPrefix("library-import-") {
             saveLibraryItems()
@@ -70,8 +59,6 @@ final class AssignmentStore: ObservableObject {
 
     func removeAssignment(for monitorIdentifier: String) {
         assignments.removeValue(forKey: monitorIdentifier)
-        offlinePinned.removeValue(forKey: monitorIdentifier)
-        offlineLibrary.removeValue(forKey: monitorIdentifier)
 
         if monitorIdentifier.hasPrefix("library-import-") {
             saveLibraryItems()
@@ -110,11 +97,7 @@ final class AssignmentStore: ObservableObject {
     }
 
     private func saveAssignments() {
-        let live = assignments.filter { $0.value.keepOnStartup && !$0.key.hasPrefix("library-import-") }
-        // Offline entries are kept unless this monitor has an assignment in memory now
-        // (pinned or not): the user has moved on from the offline one in that case.
-        let parked = offlinePinned.filter { assignments[$0.key] == nil }
-        let toSave = parked.merging(live) { _, current in current }
+        let toSave = assignments.filter { $0.value.keepOnStartup && !$0.key.hasPrefix("library-import-") }
         do {
             let data = try JSONEncoder().encode(toSave)
             UserDefaults.standard.set(data, forKey: persistenceKey)
@@ -145,9 +128,7 @@ final class AssignmentStore: ObservableObject {
                 if hasValidMedia {
                     assignments[key] = item
                 } else {
-                    // Not restored now, but kept so a later save does not erase it.
-                    offlinePinned[key] = item
-                    LuminaLog.app.warning("Skipping pinned assignment for \(key) — media is not reachable right now.")
+                    LuminaLog.app.warning("Skipping pinned assignment for \(key) — media no longer exists on disk.")
                 }
             }
             LuminaLog.persistence.info("Loaded \(assignments.filter { $0.value.keepOnStartup }.count) pinned per-monitor assignment(s).")
@@ -168,9 +149,6 @@ final class AssignmentStore: ObservableObject {
                     ?? item.filePath.map { ($0 as NSString).expandingTildeInPath }
                 if let path, FileManager.default.fileExists(atPath: path) {
                     assignments[key] = item
-                } else {
-                    // Hidden from the library for now, but kept so a later save does not erase it.
-                    offlineLibrary[key] = item
                 }
             }
             LuminaLog.persistence.info("Loaded \(items.count) library item(s).")
@@ -182,8 +160,7 @@ final class AssignmentStore: ObservableObject {
     }
 
     private func saveLibraryItems() {
-        let live = assignments.filter { $0.key.hasPrefix("library-import-") }
-        let items = offlineLibrary.merging(live) { _, current in current }
+        let items = assignments.filter { $0.key.hasPrefix("library-import-") }
         do {
             let data = try JSONEncoder().encode(items)
             UserDefaults.standard.set(data, forKey: libraryKey)
@@ -211,8 +188,6 @@ final class AssignmentStore: ObservableObject {
     /// Resets all assignments and clears both persistence buckets.
     func resetAll() {
         assignments.removeAll()
-        offlinePinned.removeAll()
-        offlineLibrary.removeAll()
         UserDefaults.standard.removeObject(forKey: persistenceKey)
         UserDefaults.standard.removeObject(forKey: libraryKey)
     }
