@@ -22,7 +22,8 @@ use std::sync::Arc;
 use tauri::menu::{CheckMenuItem, CheckMenuItemBuilder, MenuBuilder, MenuItemBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{
-    AppHandle, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent, Wry,
+    AppHandle, DragDropEvent, Emitter, Manager, RunEvent, WebviewUrl, WebviewWindowBuilder,
+    WindowEvent, Wry,
 };
 
 const TRAY_ID: &str = "lumina-tray";
@@ -304,6 +305,13 @@ fn main() {
                 if let WindowEvent::CloseRequested { api, .. } = event {
                     api.prevent_close();
                     let _ = window.hide();
+                }
+            }
+            // Drops are authorized here, from the OS file list, never from a
+            // command argument the webview could invent.
+            if window.label() == STUDIO_LABEL {
+                if let WindowEvent::DragDrop(DragDropEvent::Drop { paths, .. }) = event {
+                    commands::handle_studio_drop(window, paths.clone());
                 }
             }
         })

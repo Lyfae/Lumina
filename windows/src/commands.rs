@@ -1,8 +1,9 @@
 //! The command surface the UI can call. This is the whole trust boundary between the
 //! webviews and the system, so every command validates its input:
 //!
-//! * Paths are only accepted if the user handed them over (native picker or drop),
-//!   and only with a supported media extension.
+//! * Paths are only accepted if the user handed them over (native picker or a
+//!   native file-drop event), and only with a supported media extension. A
+//!   command argument cannot authorize an arbitrary file.
 //! * Assignments are sanitized (finite, in range) before being stored or rendered.
 //! * Each command checks which window is calling it.
 //! * There is no generic "open URL", "read file" or "run" command.
@@ -17,7 +18,7 @@ use serde::Serialize;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use tauri::{AppHandle, State, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow, Window};
 use tauri_plugin_dialog::DialogExt;
 
 type CoreState<'a> = State<'a, Arc<Core>>;
@@ -57,6 +58,30 @@ fn add(app: &AppHandle, core: &Core, paths: Vec<PathBuf>) -> AddResult {
     AddResult {
         added,
         rejected: rejected.into_iter().map(|(path, reason)| Rejected { path, reason }).collect(),
+    }
+}
+
+/// Ingests files that arrived through a native picker or Tauri's file-drop event.
+/// The path list is never taken from a free-form UI command.
+fn ingest(app: &AppHandle, core: &Core, paths: Vec<PathBuf>) -> Result<AddResult, String> {
+    if paths.len() > 500 {
+        return Err("Too many files at once".into());
+    }
+    Ok(add(app, core, paths))
+}
+
+/// Files dropped on Studio. Called from the native window event so the webview
+/// cannot invent paths and widen the asset allowlist.
+pub(crate) fn handle_studio_drop(window: &Window, paths: Vec<PathBuf>) {
+    store::trace("native file drop");
+    let Some(core) = window.try_state::<Arc<Core>>() else { return };
+    match ingest(window.app_handle(), &core, paths) {
+        Ok(result) => {
+            let _ = window.emit("library:added", &result);
+        }
+        Err(message) => {
+            let _ = window.emit("library:error", &message);
+        }
     }
 }
 
@@ -100,10 +125,12 @@ pub async fn pick_media(
         .copied()
         .collect();
     let paths = pick(&app, &window, "Add wallpapers to library", "Videos, GIFs and images", &extensions);
-    Ok(add(&app, &core, paths))
+    ingest(&app, &core, paths)
 }
 
-/// Files dropped on the Studio window.
+/// Debug UI checks seed the library with this. Release builds refuse any path
+/// list from the webview: dropped files are ingested from the native window
+/// event, and picked files from the native dialog.
 #[tauri::command]
 pub fn add_media(
     app: AppHandle,
@@ -113,10 +140,13 @@ pub fn add_media(
 ) -> Result<AddResult, String> {
     store::trace("command add_media");
     require_ui(&window)?;
-    if paths.len() > 500 {
-        return Err("Too many files at once".into());
+    #[cfg(not(debug_assertions))]
+    {
+        let _ = (app, core, paths);
+        Err("Files can only be added with the picker or by dropping them on Studio".into())
     }
-    Ok(add(&app, &core, paths.into_iter().map(PathBuf::from).collect()))
+    #[cfg(debug_assertions)]
+    ingest(&app, &core, paths.into_iter().map(PathBuf::from).collect())
 }
 
 #[tauri::command]
@@ -186,7 +216,7 @@ pub async fn pick_slideshow_images(
     store::trace("command pick_slideshow_images");
     require_ui(&window)?;
     let paths = pick(&app, &window, "Add images to slideshow", "Images", IMAGE_EXTENSIONS);
-    Ok(add(&app, &core, paths).added)
+    Ok(ingest(&app, &core, paths)?.added)
 }
 
 fn validate_assignment(core: &Core, a: &Assignment) -> Result<(), String> {

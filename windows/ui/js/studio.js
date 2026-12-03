@@ -1158,10 +1158,8 @@ async function start() {
     renderWall();
     renderActions();
   });
-  await tauriEvent.listen('tauri://drag-drop', async (e) => {
-    const paths = e.payload?.paths || [];
-    if (paths.length) reportAdd(await call('add_media', { paths }));
-  });
+  await tauriEvent.listen('library:added', (e) => reportAdd(e.payload));
+  await tauriEvent.listen('library:error', (e) => toast(String(e.payload || 'Could not add files'), 'error'));
 
   document.addEventListener('visibilitychange', () => renderer.setPaused(document.hidden));
   document.addEventListener('keydown', (e) => {
