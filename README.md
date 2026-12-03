@@ -60,7 +60,7 @@ Run `target\release\Lumina.exe`. Lumina appears in the notification area; click 
 3. Add a video, GIF, or image to your library
 4. Click a thumbnail to preview it
 5. Adjust crop, brightness, speed, and effects
-6. Click **Apply to Wallpaper**
+6. Click **Apply to Wallpaper**. On Windows this step is required: a thumbnail click only stages the preview, and nothing reaches the desktop until you Apply.
 
 **Handy extras**
 
@@ -83,7 +83,6 @@ Run `target\release\Lumina.exe`. Lumina appears in the notification area; click 
 
 **Music**
 - Ambient tracks in the background while you work
-- Shuffle, loop, queue, and a compact floating player
 
 **Power-aware**
 - Mac: pauses on Low Power Mode, under thermal pressure, or in a fullscreen app, and warns you if a wallpaper is too heavy for smooth playback
