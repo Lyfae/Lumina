@@ -341,11 +341,11 @@ impl Music {
         let mut seen = std::collections::HashSet::new();
         self.tracks.retain(|t| seen.insert(t.to_lowercase()));
         if let Some(current) = &self.current {
-            if !self.tracks.contains(current) {
+            if !self.tracks.iter().any(|t| t.eq_ignore_ascii_case(current)) {
                 self.current = None;
             }
         }
-        self.favorites.retain(|f| self.tracks.contains(f));
+        self.favorites.retain(|f| self.tracks.iter().any(|t| t.eq_ignore_ascii_case(f)));
     }
 }
 
@@ -445,5 +445,18 @@ mod tests {
         assert_eq!(m.current, None);
         let json = serde_json::to_string(&m).unwrap();
         assert_eq!(serde_json::from_str::<Music>(&json).unwrap().volume, 0.0);
+    }
+
+    #[test]
+    fn music_sanitize_matches_current_and_favorites_case_insensitively() {
+        let mut m = Music {
+            tracks: vec!["C:\\Music\\Track.mp3".into()],
+            current: Some("c:\\music\\track.mp3".into()),
+            favorites: vec!["C:\\MUSIC\\TRACK.MP3".into(), "C:\\other.mp3".into()],
+            ..Music::default()
+        };
+        m.sanitize();
+        assert_eq!(m.current.as_deref(), Some("c:\\music\\track.mp3"));
+        assert_eq!(m.favorites, vec!["C:\\MUSIC\\TRACK.MP3".to_string()]);
     }
 }

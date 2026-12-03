@@ -130,7 +130,7 @@ To re-run Impeccable's rendered-page detector: start a debug build, then
 ## Checks
 
 ```powershell
-cargo test                     # storage, model, policy (14 tests)
+cargo test                     # storage, model, policy (15 tests)
 node checks/logic.mjs          # crop maths, layout, version compare, accent contrast (10 checks)
 ```
 
