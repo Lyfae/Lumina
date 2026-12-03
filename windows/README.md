@@ -37,7 +37,7 @@ right-click for Music Widget, Pause Wallpapers and Quit.
 | Piece | Where | What it does |
 |---|---|---|
 | Desktop layer | `src/desktop.rs` | Finds Explorer's `WorkerW` window and parents one borderless surface per display into it, so wallpapers sit behind icons and app windows. Handles both the Windows 11 24H2+ layout and the older one. |
-| Surfaces | `src/core.rs` | Creates, moves and destroys surfaces to match assignments and monitors. Recreates a surface that disappears (tested by closing one from outside; a real Explorer restart has not been tested). A display with no wallpaper has no surface and costs nothing. |
+| Surfaces | `src/core.rs` | Creates, moves and destroys surfaces to match assignments and monitors. Recreates a surface that disappears (tested by closing one from outside and by restarting Explorer: the wallpaper was back and playing within about two seconds). A display with no wallpaper has no surface and costs nothing. |
 | System watcher | `src/system.rs` | One hidden window that receives lock, display-power, sleep/resume, display-change and shell-restart notifications, and samples once a second which displays are covered by a maximized or fullscreen app. |
 | Playback policy | `src/policy.rs` | Pure function: settings + system state -> play or pause, per display, with a reason shown in Studio. |
 | Storage | `src/store.rs`, `src/model.rs` | One JSON file, written atomically with a backup. Tolerant load, record by record. |
@@ -82,14 +82,24 @@ Not available yet:
 - **Low-power variant files** (`name-low.mp4`), the hidden video compressor, music
   favourites, artwork/metadata, and "show widget when Studio is minimized".
 
-## Not yet tested
+## What has been tested, and what has not
 
-These paths are implemented but were not exercised: a real Explorer restart, the
-pre-24H2 desktop layout, display connect/disconnect and resolution changes, lock,
-display-off, battery saver, sleep/resume, the tray menu, real drag-and-drop onto
-Studio, and the Launch at sign-in registry write. Desktop icons were hidden on the
-test machine, so "behind the icons" was verified by capturing the desktop layer, not
-by seeing icons on top.
+Tested on the one development machine (Windows 11 build 26300, two displays):
+
+- Everything in the Checks section below.
+- A release build started with no Studio window restores a kept wallpaper and plays it.
+- A display pauses while a maximized window covers it.
+- Restarting Explorer: the wallpaper surface was rebuilt and playing within about two
+  seconds.
+- Launch at sign-in writes and removes its registry entry. An actual sign-in was not
+  performed.
+
+Implemented but not exercised: the pre-24H2 desktop layout, display connect/disconnect
+and resolution changes, lock, display-off, battery saver, sleep/resume, the tray menu,
+and real drag-and-drop onto Studio. Resuming after the covering window is restored was
+not observed on the desktop. Desktop icons
+were hidden on the test machine, so "behind the icons" was verified by capturing the
+desktop layer, not by seeing icons on top. No installer has been built or run.
 
 ## Design
 
@@ -130,12 +140,14 @@ End-to-end, against a running debug build with a throwaway profile:
 python checks/make_media.py C:\temp\lumina-media      # needs opencv-python, pillow
 $env:LUMINA_DATA_DIR = 'C:\temp\lumina-profile'; cargo run
 node checks/e2e.mjs C:\temp\lumina-media              # 31 checks, in another terminal
-node checks/ui-flows.mjs                              # 39 checks driven through the UI itself
+node checks/ui-flows.mjs                              # 39 checks driven through the UI itself (same running build)
 # $env:LUMINA_TEST_DISPLAYS = '2' keeps the test wallpapers on display 2 only
 ```
 
 Debug builds open a local DevTools port (127.0.0.1:9223) for these checks. Release
-builds do not.
+builds do not. In a debug build, `LUMINA_STUDIO_POS="x,y"` places the Studio window
+(physical pixels). In any build, `LUMINA_TRACE=1` prints commands, surface changes and
+system events to stderr.
 
 ## Security notes
 
