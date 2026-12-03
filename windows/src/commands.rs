@@ -105,9 +105,10 @@ fn pick(
 }
 
 #[tauri::command]
-pub fn get_state(app: AppHandle, core: CoreState) -> Snapshot {
+pub fn get_state(app: AppHandle, window: WebviewWindow, core: CoreState) -> Result<Snapshot, String> {
     store::trace("command get_state");
-    core.snapshot(&app)
+    require_ui(&window)?;
+    Ok(core.snapshot(&app))
 }
 
 #[tauri::command]
@@ -383,9 +384,14 @@ fn thumb_file(core: &Core, path: &str) -> Option<PathBuf> {
 /// Returns the cached thumbnail path for each media path, or null when one must be
 /// generated (or the file is missing).
 #[tauri::command]
-pub fn thumbnails(core: CoreState, paths: Vec<String>) -> HashMap<String, Option<String>> {
+pub fn thumbnails(
+    window: WebviewWindow,
+    core: CoreState,
+    paths: Vec<String>,
+) -> Result<HashMap<String, Option<String>>, String> {
     store::trace("command thumbnails");
-    paths
+    require_ui(&window)?;
+    Ok(paths
         .into_iter()
         .take(2000)
         .map(|path| {
@@ -397,7 +403,7 @@ pub fn thumbnails(core: CoreState, paths: Vec<String>) -> HashMap<String, Option
                 .map(|f| f.to_string_lossy().to_string());
             (path, cached)
         })
-        .collect()
+        .collect())
 }
 
 #[tauri::command]
