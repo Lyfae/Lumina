@@ -424,28 +424,39 @@ impl Core {
         Ok(Wall { label, hwnd, bounds: monitor.bounds })
     }
 
-    /// True when the surfaces no longer match what should be on screen: one has
-    /// vanished or been detached (Explorer restart), a wanted one was never created
-    /// (Explorer was not ready yet), or we are parked on the fallback host and the
-    /// proper one may exist by now.
+    /// True when a wanted surface is missing or has been detached from the host
+    /// (Explorer restart, failed create). The Progman fallback host alone is not
+    /// a reason to rebuild: attached surfaces there stay put until the host
+    /// identity actually changes.
     pub fn walls_need_repair(&self) -> bool {
         let data = self.data();
         let rt = self.rt();
-        let wanted = rt.monitors.iter().filter(|m| {
+        rt.monitors.iter().filter(|m| {
             data.assignments.get(&m.id).is_some_and(|a| a.has_media() && a.is_enabled)
-        });
-        let mut any_wanted = false;
-        for monitor in wanted {
-            any_wanted = true;
-            let ok = match (rt.walls.get(&monitor.id), rt.host) {
-                (Some(wall), Some(host)) => desktop::is_attached(wall.hwnd, host),
-                _ => false,
-            };
-            if !ok {
-                return true;
+        }).any(|monitor| match (rt.walls.get(&monitor.id), rt.host) {
+            (Some(wall), Some(host)) => !desktop::is_attached(wall.hwnd, host),
+            _ => true,
+        })
+    }
+
+    fn host_is_fallback(&self) -> bool {
+        self.rt().host.is_some_and(|h| h.fallback)
+    }
+
+    /// If Explorer has since created a real WorkerW, drop the Progman fallback so
+    /// the next sync parents surfaces there. No-op while the host is unchanged.
+    fn promote_fallback_host(&self) -> bool {
+        let current = match self.rt().host {
+            Some(h) if h.fallback => h,
+            _ => return false,
+        };
+        match desktop::find_host() {
+            Some(next) if next.hwnd == current.hwnd && next.fallback => false,
+            _ => {
+                self.rt().host = None;
+                true
             }
         }
-        any_wanted && rt.host.is_some_and(|h| h.fallback)
     }
 
     /// Repairs are attempted at most this often, so a surface that cannot be created
@@ -491,14 +502,16 @@ impl Core {
                 }
             }
             SysEvent::Tick => {
-                if self.walls_need_repair() && self.repair_due() {
-                    // If we are on the fallback host, look the host up again.
-                    let mut rt = self.rt();
-                    if rt.host.is_some_and(|h| h.fallback) {
-                        rt.host = None;
-                    }
-                    drop(rt);
+                let need_repair = self.walls_need_repair();
+                let maybe_promote = !need_repair && self.host_is_fallback();
+                if !(need_repair || maybe_promote) || !self.repair_due() {
+                    return;
+                }
+                if need_repair {
                     store::trace("tick: surfaces need repair");
+                    schedule_sync(app);
+                } else if self.promote_fallback_host() {
+                    store::trace("tick: desktop host changed");
                     schedule_sync(app);
                 }
             }
