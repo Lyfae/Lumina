@@ -245,6 +245,16 @@ fn validate_assignment(core: &Core, a: &Assignment) -> Result<(), String> {
     Ok(())
 }
 
+/// Matches the renderer's `mediaKey`: settings-only re-applies (Keep on startup,
+/// brightness, …) must not look like a recovered wallpaper.
+fn media_key(a: &Assignment) -> String {
+    if !a.slideshow_items.is_empty() {
+        format!("slides:{}", a.slideshow_items.join("|"))
+    } else {
+        format!("file:{}", a.file_path.as_deref().unwrap_or(""))
+    }
+}
+
 #[tauri::command]
 pub fn apply_assignment(
     app: AppHandle,
@@ -257,8 +267,20 @@ pub fn apply_assignment(
     assignment.sanitize();
     validate_assignment(&core, &assignment)?;
     let monitor = assignment.monitor_identifier.clone();
-    core.data().assignments.insert(monitor.clone(), assignment);
-    core.rt().health.remove(&monitor);
+    let same_media = {
+        let mut data = core.data();
+        let same = data
+            .assignments
+            .get(&monitor)
+            .is_some_and(|prev| media_key(prev) == media_key(&assignment));
+        data.assignments.insert(monitor.clone(), assignment);
+        same
+    };
+    // The surface skips loadMedia when the key is unchanged, so a still-broken
+    // wallpaper would look recovered if we cleared health here.
+    if !same_media {
+        core.rt().health.remove(&monitor);
+    }
     core.save();
     core.push_wall_state(&app, &monitor);
     core::schedule_sync(&app);
