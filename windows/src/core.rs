@@ -385,6 +385,9 @@ impl Core {
             let ids: HashSet<String> = rt.walls.keys().cloned().collect();
             rt.health.retain(|id, _| wanted.iter().any(|m| &m.id == id));
             rt.playback.retain(|id, _| ids.contains(id) || wanted.iter().any(|m| &m.id == id));
+            if wanted.is_empty() {
+                rt.host = None;
+            }
             !rt.walls.is_empty()
         };
         self.sampling.store(live, Ordering::Relaxed);
@@ -436,6 +439,14 @@ impl Core {
         }).any(|monitor| match (rt.walls.get(&monitor.id), rt.host) {
             (Some(wall), Some(host)) => !desktop::is_attached(wall.hwnd, host),
             _ => true,
+        })
+    }
+
+    fn has_wanted(&self) -> bool {
+        let data = self.data();
+        let rt = self.rt();
+        rt.monitors.iter().any(|m| {
+            data.assignments.get(&m.id).is_some_and(|a| a.has_media() && a.is_enabled)
         })
     }
 
@@ -502,15 +513,23 @@ impl Core {
                 }
             }
             SysEvent::Tick => {
-                let need_repair = self.walls_need_repair();
-                let maybe_promote = !need_repair && self.host_is_fallback();
-                if !(need_repair || maybe_promote) || !self.repair_due() {
+                if !self.has_wanted() {
+                    // Idle: drop a leftover host and never send 0x052C to Explorer.
+                    self.rt().host = None;
                     return;
                 }
+                let need_repair = self.walls_need_repair();
+                let fallback = self.host_is_fallback();
+                if !(need_repair || fallback) || !self.repair_due() {
+                    return;
+                }
+                // Re-resolve even during repair so a missing surface can parent
+                // onto WorkerW if Explorer has created it since we fell back.
+                let promoted = fallback && self.promote_fallback_host();
                 if need_repair {
                     store::trace("tick: surfaces need repair");
                     schedule_sync(app);
-                } else if self.promote_fallback_host() {
+                } else if promoted {
                     store::trace("tick: desktop host changed");
                     schedule_sync(app);
                 }
