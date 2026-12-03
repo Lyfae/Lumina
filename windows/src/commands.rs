@@ -564,7 +564,7 @@ pub fn open_external(window: WebviewWindow, target: String) -> Result<(), String
         "repo" => windows::core::w!("https://github.com/Lyfae/Lumina"),
         _ => return Err("unknown link".into()),
     };
-    unsafe {
+    let status = unsafe {
         windows::Win32::UI::Shell::ShellExecuteW(
             None,
             windows::core::w!("open"),
@@ -572,7 +572,10 @@ pub fn open_external(window: WebviewWindow, target: String) -> Result<(), String
             None,
             None,
             windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL,
-        );
+        )
+    };
+    if status.0 as isize <= 32 {
+        return Err("Could not open the page".into());
     }
     Ok(())
 }
