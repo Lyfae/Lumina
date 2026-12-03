@@ -135,9 +135,25 @@ function visibleItems() {
     .sort((a, b) => fileName(a.path).localeCompare(fileName(b.path), undefined, { sensitivity: 'base' }));
 }
 
-function liveOn(path) {
+function usesPath(assignment, path) {
+  if (!assignment) return false;
   const lower = path.toLowerCase();
-  return monitors().filter((m) => applied(m.id)?.filePath?.toLowerCase() === lower);
+  if (assignment.filePath?.toLowerCase() === lower) return true;
+  return (assignment.slideshowItems || []).some((p) => p.toLowerCase() === lower);
+}
+
+function liveOn(path) {
+  return monitors().filter((m) => usesPath(applied(m.id), path));
+}
+
+/// True when removing `path` would leave this display with no wallpaper.
+function wouldClearDisplay(path, monitor) {
+  const a = applied(monitor.id);
+  if (!a) return false;
+  const lower = path.toLowerCase();
+  if (a.filePath?.toLowerCase() === lower) return true;
+  const slides = a.slideshowItems || [];
+  return slides.length === 1 && slides[0].toLowerCase() === lower;
 }
 
 function renderLibrary() {
@@ -314,18 +330,33 @@ function reportAdd(result) {
 
 async function removeFromLibrary(item) {
   const live = liveOn(item.path);
+  const clearing = live.filter((m) => wouldClearDisplay(item.path, m));
+  const inSlideshow = live.filter((m) => !wouldClearDisplay(item.path, m));
+  const displays = (list) => list.map((m) => m.index + 1).join(', ');
+  let message = `"${fileName(item.path)}" will be removed from Lumina. The file itself is not deleted.`;
+  if (clearing.length) {
+    message = `"${fileName(item.path)}" is the wallpaper on display ${displays(clearing)}. Removing it also clears it there. The file itself is not deleted.`;
+    if (inSlideshow.length) {
+      message += ` It is also in the slideshow on display ${displays(inSlideshow)}.`;
+    }
+  } else if (inSlideshow.length) {
+    message = `"${fileName(item.path)}" is in the slideshow on display ${displays(inSlideshow)}. Removing it takes it off that slideshow. The file itself is not deleted.`;
+  }
   const ok = await confirmDialog({
     title: 'Remove from Library?',
-    message: live.length
-      ? `"${fileName(item.path)}" is the wallpaper on display ${live.map((m) => m.index + 1).join(', ')}. Removing it also clears it there. The file itself is not deleted.`
-      : `"${fileName(item.path)}" will be removed from Lumina. The file itself is not deleted.`,
+    message,
     confirmLabel: 'Remove',
     danger: true,
   });
   if (!ok) return;
-  if (app.draft?.filePath?.toLowerCase() === item.path.toLowerCase()) {
-    app.draft.filePath = null;
-    app.draft.mediaType = 'unknown';
+  if (app.draft) {
+    if (app.draft.filePath?.toLowerCase() === item.path.toLowerCase()) {
+      app.draft.filePath = null;
+      app.draft.mediaType = 'unknown';
+    }
+    app.draft.slideshowItems = (app.draft.slideshowItems || []).filter(
+      (p) => p.toLowerCase() !== item.path.toLowerCase(),
+    );
   }
   await call('remove_media', { path: item.path });
 }
