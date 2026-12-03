@@ -340,12 +340,16 @@ impl Music {
         self.volume = clamp_or(self.volume, 0.0, 1.0, 0.5);
         let mut seen = std::collections::HashSet::new();
         self.tracks.retain(|t| seen.insert(t.to_lowercase()));
-        if let Some(current) = &self.current {
-            if !self.tracks.iter().any(|t| t.eq_ignore_ascii_case(current)) {
-                self.current = None;
-            }
-        }
-        self.favorites.retain(|f| self.tracks.iter().any(|t| t.eq_ignore_ascii_case(f)));
+        self.current = self.current.take().and_then(|current| {
+            self.tracks.iter().find(|t| t.eq_ignore_ascii_case(&current)).cloned()
+        });
+        let mut seen_fav = std::collections::HashSet::new();
+        self.favorites = self
+            .favorites
+            .iter()
+            .filter_map(|f| self.tracks.iter().find(|t| t.eq_ignore_ascii_case(f)).cloned())
+            .filter(|f| seen_fav.insert(f.to_lowercase()))
+            .collect();
     }
 }
 
@@ -456,7 +460,7 @@ mod tests {
             ..Music::default()
         };
         m.sanitize();
-        assert_eq!(m.current.as_deref(), Some("c:\\music\\track.mp3"));
-        assert_eq!(m.favorites, vec!["C:\\MUSIC\\TRACK.MP3".to_string()]);
+        assert_eq!(m.current.as_deref(), Some("C:\\Music\\Track.mp3"));
+        assert_eq!(m.favorites, vec!["C:\\Music\\Track.mp3".to_string()]);
     }
 }
